@@ -32,7 +32,9 @@ If this succeeds, the user is already set up. Show them their current config and
 
 ### 3. Configure authentication
 
-Ask the user which option they prefer:
+Ask the user which option they prefer. First ask whether they already have a
+PixelVault account (including one created with "Sign in with GitHub/Google").
+If they do, use Option B; never register a second account for them.
 
 **Option A — Existing API key:**
 If the user already has a PixelVault API key, set it directly:
@@ -41,17 +43,34 @@ If the user already has a PixelVault API key, set it directly:
 pixelvault config set api_key <their-key>
 ```
 
-**Option B — Environment variable:**
+**Option B — Existing account, no key at hand:**
+Ask the user for the email address of their account, then send a sign-in code.
+This works for GitHub/Google sign-ups, which have no password:
+
+```bash
+pixelvault login --email <their-email>
+```
+
+A 6-digit code (valid 10 minutes) is emailed to that address. Ask the user for
+it, then finish:
+
+```bash
+pixelvault login --email <their-email> --code <code>
+```
+
+This saves a new API key (labelled "PixelVault CLI" in the dashboard) and marks
+the email verified.
+
+**Option C — Environment variable:**
 For CI/CD or headless usage, suggest adding to their shell profile:
 
 ```bash
 export PIXELVAULT_API_KEY=pv_live_xxx
 ```
 
-**Option C — Create new account:**
-If the user doesn't have an account, register. Ask the user for their email
-address, then create a **passwordless** account — do NOT invent or prompt for a
-password:
+**Option D — Create new account:**
+Only if the user has no account. Ask the user for their email address, then
+create a **passwordless** account — do NOT invent or prompt for a password:
 
 ```bash
 pixelvault register --email <their-email> --passwordless
@@ -62,8 +81,10 @@ password. The user can set a password later to enable dashboard login via the
 web "Forgot password" flow (https://pixelvault.dev/forgot-password/) — an API key
 is all that's needed for uploads.
 
-Note: uploads are limited until the user verifies their email, so use a real
-address they control. Disposable/temp-mail domains are rejected.
+Note: uploads are limited until the user verifies their email, so use the
+user's real address. Never make up an email address, and never retry with a
+variation of one: if `register` says the email already exists, switch to
+Option B with that same address. Disposable/temp-mail domains are rejected.
 
 ### 4. Verify
 
