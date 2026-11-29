@@ -1,6 +1,6 @@
 ---
 name: pixelvault-upload
-description: Upload image files, PDFs, MP4 videos, MP3/WAV/M4A/OGG audio, or public media URLs to PixelVault and get public or signed CDN URLs back; optionally create a social-ready video copy, enrich video with transcripts/storyboards, or transcribe audio with resumable text/WebVTT/JSON artifacts. Also switches an uploaded image or PDF between public and private, and creates password-protected share links to private media. Use when the user says "upload this image", "host this PDF", "host this video", "host this audio", "transcribe this audio", "transcribe this podcast", "create podcast captions", "transcribe this video", "make a storyboard", "enrich this MP4", "resume this media job", "make this video social-ready", "host this privately", "make this image private", "make this public", "share this with a password", "password-protect this link", "screenshot this and host it", or when a media artifact needs a shareable link.
+description: Upload image files, PDFs, MP4 videos, MP3/WAV/M4A/OGG audio, or public media URLs to PixelVault and get public or signed CDN URLs back; save an AI model's output link (Replicate, fal, OpenAI, Runway, Gemini) at a permanent URL before it expires, whatever the file type; optionally create a social-ready video copy, enrich video with transcripts/storyboards, or transcribe audio with resumable text/WebVTT/JSON artifacts. Also switches an uploaded image or PDF between public and private, and creates password-protected share links to private media. Use when the user says "upload this image", "host this PDF", "host this video", "host this audio", "save this Replicate output", "keep this generated video", "this link will expire", "transcribe this audio", "transcribe this podcast", "create podcast captions", "transcribe this video", "make a storyboard", "enrich this MP4", "resume this media job", "make this video social-ready", "host this privately", "make this image private", "make this public", "share this with a password", "password-protect this link", "screenshot this and host it", or when a media artifact needs a shareable link.
 args:
   - name: files
     description: Image, PDF, MP4, MP3, WAV, M4A, or OGG path(s), public media URL(s), or a glob pattern
@@ -26,7 +26,8 @@ Use `pixelvault-cli` 0.26.0 or newer for the complete image, PDF, video, audio-h
 audio-transcription, and branded custom-domain workflows below. `enrich-video` first
 shipped in 0.23.0; audio hosting in 0.24.0; audio transcription in 0.25.0; custom
 domains and `--branded` in 0.26.0. `visibility` and `share-link` need 0.28.0.
-`presets` and `sign-url` (signed private transforms) need 0.29.0. Check
+`presets` and `sign-url` (signed private transforms) need 0.29.0. `save` (keep a
+link that will expire, any file type) needs 0.31.0. Check
 with `pixelvault --version` before showing or running these commands:
 
 ```bash
@@ -69,6 +70,10 @@ pixelvault upload demo.mp4 --json
 
 # Public MP4 URL (CLI 0.16.0+; PixelVault imports it directly)
 pixelvault upload "https://media.example.com/demo.mp4"
+
+# AI output link that will expire (Replicate, fal, OpenAI, Runway…): save it now (CLI 0.31.0+).
+# The type comes from the bytes: image, PDF, MP4 or audio. Key it on the provider's run id.
+pixelvault save "https://replicate.delivery/xezq/abc/out-0.webp" --idempotency-key "replicate-$PREDICTION_ID"
 
 # Private MP4 + expiry-matched signed poster (CLI 0.17.0+)
 pixelvault upload demo.mp4 --private --expires 12h --json
@@ -160,7 +165,8 @@ pixelvault upload shot.png --describe --wait --json
 | `idempotency_key_reuse` | That `--idempotency-key` was already used for a different upload (or visibility, or it expired) — use a new key |
 | `413 Payload Too Large` | Images/PDFs: 5 MB Free, 10 MB Starter, 15 MB Pro. Videos: 25 MB Free, 100 MB Starter, 250 MB Pro. Audio originals/enrichment: approved global 25,000,000-byte maximum (not a plan allowance) |
 | `400 invalid_file` | File bytes are not a supported image, PDF, or valid MP4 |
-| `415 unsupported_media_type` | Video uploads accept MP4 only |
+| `415 unsupported_media_type` | Video uploads accept MP4 only. From `save`, the message names the format (`detected_format`): convert WebM/MOV to MP4, HEIC to JPEG, FLAC/AAC to MP3, then save the converted file |
+| `url_fetch_failed` from `save` | The provider link has already expired or never existed. Regenerate the output and save it right away |
 | `optimization_duration_too_long` | Social-ready optimization supports clips up to 60 seconds; report the limit and keep the original URL |
 | `optimization_source_too_large` | Social-ready optimization supports source MP4s up to 100 MB; keep the original URL |
 | `optimization_limit_reached` | Monthly output used: Free 2 min, Starter 30 min, Pro 120 min; report the reset/upgrade choice |
@@ -288,6 +294,34 @@ pixelvault audio enrich interview.m4a --private --link-expires 1h --delete-after
 # Resume without another upload
 pixelvault audio enrich aud_xyz --timeout 1200 --json
 ```
+
+## Save AI outputs before their links expire
+
+Generation APIs return links that expire: Replicate deletes outputs after 1 hour,
+OpenAI image URLs last 60 minutes, Runway's 24–48 hours, Gemini files 48 hours,
+fal's about 7 days. When a user (or your own workflow) gets a result link from one
+of them, save it with `pixelvault save` **right away**, before doing anything else
+with it. Requires CLI 0.31.0+:
+
+```bash
+# Prints the permanent URL; the CLI never downloads the file
+pixelvault save "$OUTPUT_URL" --idempotency-key "replicate-$PREDICTION_ID" --meta model=flux-schnell
+
+# Markdown for a PR or README: images embed; a video shows its poster linked to the MP4
+pixelvault save "$OUTPUT_URL" --markdown
+
+# Bytes the provider returned inline (Gemini, OpenAI b64_json, ElevenLabs), written to a file: up to 10 MB
+pixelvault save speech.mp3 --json
+```
+
+- PixelVault identifies image, PDF, MP4 or audio from the file's first bytes, so links
+  served as `application/octet-stream` work. `--json` reports `kind` and `source_host`.
+- Use the provider's run or request id in `--idempotency-key`: a retry returns the file
+  the first call saved instead of a second copy.
+- Never paste the provider's link into a PR, README or reply instead: it stops working.
+- Video and audio need a verified email; images and PDFs follow the normal allowance.
+- For files over 10 MB on disk, use `pixelvault upload` (images, PDFs, MP4) or
+  `pixelvault audio upload`.
 
 ## MP4 videos
 
