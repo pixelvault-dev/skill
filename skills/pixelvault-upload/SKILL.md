@@ -68,6 +68,9 @@ pixelvault upload report.pdf
 pixelvault upload demo.mp4
 pixelvault upload demo.mp4 --json
 
+# Markdown for a PR, issue or README (CLI 0.32.0+): a video becomes its poster linked to a player
+pixelvault upload demo.mp4 --markdown
+
 # Public MP4 URL (CLI 0.16.0+; PixelVault imports it directly)
 pixelvault upload "https://media.example.com/demo.mp4"
 
@@ -307,7 +310,7 @@ with it. Requires CLI 0.31.0+:
 # Prints the permanent URL; the CLI never downloads the file
 pixelvault save "$OUTPUT_URL" --idempotency-key "replicate-$PREDICTION_ID" --meta model=flux-schnell
 
-# Markdown for a PR or README: images embed; a video shows its poster linked to the MP4
+# Markdown for a PR or README: images embed; a video shows its poster linked to its player page
 pixelvault save "$OUTPUT_URL" --markdown
 
 # Bytes the provider returned inline (Gemini, OpenAI b64_json, ElevenLabs), written to a file: up to 10 MB
@@ -347,6 +350,14 @@ private video uploads require 0.17.0+; one-step social-ready upload requires 0.2
   hosted video. The source must be at most 100 MB and 60 seconds.
 - Monthly social-ready output: Free 2 minutes, Starter 30, Pro 120. Failed jobs
   refund reserved seconds. Repeating the command reuses a running/completed job.
+- **Video in a PR, issue or README.** GitHub won't play an MP4 hosted elsewhere, so never
+  paste a bare `<video>` or MP4 link expecting a player. Use `upload --markdown` (CLI
+  0.32.0+): the poster links to the video's `pixelvault.dev/i/` share page (a player),
+  followed by `▶ [Play …]` and a direct `[MP4]` link. Private (signed) videos link the
+  signed file instead. Paste the output as-is.
+- **CI test recordings.** In GitHub Actions use `pixelvault-dev/screenshots-action@v1`
+  with `video-pattern: "*.webm"`: it converts Playwright recordings to MP4 and posts
+  them that way in a sticky PR comment.
 
 ## Original audio hosting and transcription
 
