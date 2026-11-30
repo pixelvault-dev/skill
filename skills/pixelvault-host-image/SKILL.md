@@ -25,7 +25,7 @@ curl -sS -F "file=@/path/to/image.png" \
 The response is JSON. The link is `data.url`:
 
 ```json
-{"data":{"id":"anon_10jtiv12ah9s","url":"https://img.pixelvault.dev/anonymous/anon_10jtiv12ah9s.png","mime_type":"image/png","size":70,"expires_in":2592000,"temporary":true}}
+{"data":{"id":"anon_10jtiv12ah9s","url":"https://img.pixelvault.dev/anonymous/anon_10jtiv12ah9s.png","mime_type":"image/png","size":70,"expires_in":2592000,"temporary":true,"delete_token":"pv_del_…"}}
 ```
 
 To print only the link: pipe the command through `jq -r .data.url`.
@@ -63,6 +63,19 @@ Keyless is the default. Do not ask the user to sign up before the first upload.
 If the user wants links that never expire, tell them to create a free account at
 https://pixelvault.dev/dashboard/ and put the key in `PIXELVAULT_API_KEY`
 (in OpenClaw: `skills.entries["pixelvault-host-image"].apiKey`).
+
+A keyless upload also returns `data.delete_token`, shown only once. Keep it
+alongside the URL (with `data.id`), and never publish it in a PR, README or
+chat reply meant for others. If the user asks to delete or undo a keyless
+upload, remove it early with:
+
+```bash
+curl -sS -X DELETE https://api.pixelvault.dev/v1/images/<id> \
+  -H "X-PixelVault-Client: pixelvault-skill/host-image" \
+  -H "Authorization: Bearer <delete_token>"
+```
+
+The link stops working within about a minute.
 
 ## Import an image that already has a URL (key required)
 
@@ -159,6 +172,7 @@ API key**. On a keyless link they are ignored and the original is served.
 - Formats: JPEG, PNG, GIF, WebP, AVIF, SVG. Max 5 MB per image on the free plan and for keyless uploads, 10 MB on Starter, 15 MB on Pro.
 - `413` file over your plan's cap, `400` with `invalid_file` not a supported image, `429` slow down and retry later.
 - `401` the key is wrong. Unset it to fall back to a keyless upload.
+- `401 invalid_delete_token` deleting a keyless upload with a missing or wrong token (or an API key); `404 image_not_found` it is already deleted or expired.
 - Visibility changes: `400 visibility_change_unsupported` (videos and audio keep their visibility), `409 visibility_change_collection` (file is in a collection), `409 visibility_change_conflict` (file changed meanwhile; retry), `403 visibility_change_blocked` (taken down; do not retry), `402 private_limit_reached` (Free plan's 100 private files).
 - Share links: `402 share_links_require_paid_plan` (Free plan), `409 share_asset_not_private` (make it private first, with the user's consent), `400 share_asset_unsupported` (audio or PDF).
 
