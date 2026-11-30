@@ -207,7 +207,9 @@ or a storyboard:
 4. Handle `queued`, `running`, `complete`, `failed`, and local timeout separately.
    Timeout is not cancellation.
 5. Return the original URL plus only existing artifacts. A video with no audio has
-   no transcript artifact but can still have a completed storyboard.
+   no transcript artifact but can still have a completed storyboard. Videos with
+   speech also get `show_notes` and, with 3+ topics, `chapters` (see the audio
+   workflow below for what they contain).
 6. Private artifacts inherit video privacy. Their signed URLs expire; rerun
    `pixelvault enrich-video <asset_id> --json` when a fresh result set is needed.
 
@@ -219,8 +221,7 @@ quota failure is terminal until the account resets or changes plan.
 ## Audio transcription workflow
 
 Use this path for podcast transcripts, captions, searchable timestamped segments,
-accessibility text, or source material that another agent will turn into show notes
-or promotional content:
+accessibility text, show notes, or YouTube/podcast chapters:
 
 1. Local/public source: run `pixelvault audio enrich <path-or-url> --json`. Existing
    asset: pass its `aud_...` ID. Authenticated URL sources must be downloaded first.
@@ -231,7 +232,19 @@ or promotional content:
 4. Handle queued, running, complete, failed, and local timeout separately. Timeout
    stops polling only; it does not cancel server work.
 5. On completion, return `original_audio` plus only existing `transcript_text`,
-   `transcript_vtt`, and `transcript_segments` URLs. Audio never has storyboard URLs.
+   `transcript_vtt`, `transcript_segments`, `show_notes`, and `chapters` URLs (CLI
+   0.33.0+ lists the last two as artifacts; older versions expose them only as
+   `enrichment.transcript.notes_url` / `chapters_url`). Audio never has storyboard URLs.
+   - `show_notes` is Markdown in the spoken language: a title, a 2-4 sentence
+     summary, key points and chapter lines (`0:00 Intro`) that become YouTube
+     chapters when pasted into a description. Fetch it to show or paste the notes.
+   - `chapters` is JSON (`chapters: [{start_seconds, end_seconds, title}]`), only for
+     recordings of 2+ minutes with 3+ topics (YouTube's rules: first at 0:00, each
+     at least 10 seconds). `enrichment.transcript.chapter_count` is 0 otherwise.
+   - Both are best effort: absent with very little speech (~60 words) or when
+     generation failed, while the transcript is still complete. Say so instead of
+     writing notes yourself and presenting them as PixelVault's. They are
+     AI-written; tell the user to check names and numbers before publishing.
 6. Private transcripts inherit source privacy and signed expiry. Run
    `pixelvault audio sign <asset_id> --expires <duration> --json` for fresh original
    and transcript URLs without changing privacy or deletion TTL.
@@ -240,9 +253,9 @@ Audio enrichment accepts hosted MP3/WAV/M4A/OGG originals up to 25,000,000 bytes
 and 10 minutes. Audio and video share the existing enrichment allowance: Free 2,
 Starter 30, Pro 120 minutes per month. Expiry or deletion removes the original and
 transcripts; deleting an active job fails it and refunds reserved seconds. Audio
-editing/conversion, storyboards, summaries, chapters, show notes, and promo copy
-are intentionally unsupported. Use the transcript as input to a separate content
-workflow rather than claiming PixelVault generated those outputs.
+editing/conversion, storyboards, and promo copy (social posts, newsletters) are
+intentionally unsupported. Use the transcript or show notes as input to a separate
+content workflow for those rather than claiming PixelVault generated them.
 
 ## Examples
 
@@ -376,16 +389,16 @@ Audio hosting requires CLI 0.24.0+; transcription requires 0.25.0+:
   Reuse it only for the same source, privacy, TTL, metadata, folder, and collection.
 - Responses include stable `aud_...` asset IDs and `aen_...` job IDs, MIME type,
   bytes, duration, codec, sample rate, channels, privacy, organization, and expiry.
-- Completed enrichment may include plain text, WebVTT, and timestamped JSON.
-  Do not invent missing URLs. Audio has no storyboard.
+- Completed enrichment may include plain text, WebVTT, timestamped JSON, show
+  notes Markdown and chapters JSON. Do not invent missing URLs. Audio has no storyboard.
 - Audio and video share the existing enrichment allowance: 2/30/120 monthly
   minutes on Free/Starter/Pro. Audio enrichment accepts up to 10 minutes and
   25,000,000 bytes.
 - Public originals and transcripts are stable. Private URLs are bearer links;
   refresh all available URLs with `audio sign` without changing privacy or TTL.
 - Public and signed-private originals support byte ranges. Audio transforms,
-  editing, conversion, HLS/DASH, summaries, chapters, show notes, promo copy,
-  and storyboards are intentionally unsupported.
+  editing, conversion, HLS/DASH, promo copy, and storyboards are intentionally
+  unsupported.
 - Use `audio get`, `list`, `update`, `sign`, and `delete` for lifecycle management.
 
 ## Image and PDF retries and duplicates
