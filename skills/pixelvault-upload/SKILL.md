@@ -85,6 +85,12 @@ pixelvault upload demo.mp4 --private --expires 12h --json
 pixelvault upload demo.mp4 --social
 pixelvault upload demo.mp4 --social --json
 
+# Phone MOV or WebM screen recording -> H.264/AAC MP4 that plays everywhere (CLI 0.34.0+)
+pixelvault upload IMG_0042.MOV
+# An MP4 that may not play everywhere (HEVC, index at the end), or a GIF to MP4 (CLI 0.34.0+)
+pixelvault upload screen.mp4 --normalize
+pixelvault upload loop.gif --normalize
+
 # Convert an existing hosted video (CLI 0.19.0+)
 pixelvault optimize-video vid_abc123
 
@@ -167,12 +173,14 @@ pixelvault upload shot.png --describe --wait --json
 | `402 ... private assets` / `private_limit_reached` | Free plan's 100-private-asset limit reached (uploads and `visibility <id> private`) — tell the user to delete some or upgrade |
 | `idempotency_key_reuse` | That `--idempotency-key` was already used for a different upload (or visibility, or it expired) — use a new key |
 | `413 Payload Too Large` | Images/PDFs: 5 MB Free, 10 MB Starter, 15 MB Pro. Videos: 25 MB Free, 100 MB Starter, 250 MB Pro. Audio originals/enrichment: approved global 25,000,000-byte maximum (not a plan allowance) |
-| `400 invalid_file` | File bytes are not a supported image, PDF, or valid MP4 |
-| `415 unsupported_media_type` | Video uploads accept MP4 only. From `save`, the message names the format (`detected_format`): convert WebM/MOV to MP4, HEIC to JPEG, FLAC/AAC to MP3, then save the converted file |
+| `400 invalid_file` | File bytes are not a supported image, PDF, or video (MP4, MOV, WebM, GIF) |
+| `415 unsupported_media_type` | The format is not hosted. From `save`, the message names it (`detected_format`): convert HEIC to JPEG, FLAC/AAC to MP3, AVI to MP4, then save the converted file. MOV and WebM are accepted and converted |
+| `conversion_duration_too_long` / `conversion_source_too_large` | A MOV, WebM or GIF over 60 seconds or 100 MB: nothing was stored. Convert it to MP4 locally (ffmpeg, or the browser tools at pixelvault.dev/tools/mov-to-mp4/ and webm-to-mp4/) and upload the MP4 |
+| `conversion_failed` / `conversion_unavailable` | The MOV/WebM/GIF could not be converted (or conversion is briefly down): convert it to MP4 first, or retry later |
 | `url_fetch_failed` from `save` | The provider link has already expired or never existed. Regenerate the output and save it right away |
 | `optimization_duration_too_long` | Social-ready optimization supports clips up to 60 seconds; report the limit and keep the original URL |
 | `optimization_source_too_large` | Social-ready optimization supports source MP4s up to 100 MB; keep the original URL |
-| `optimization_limit_reached` | Monthly output used: Free 2 min, Starter 30 min, Pro 120 min; report the reset/upgrade choice |
+| `optimization_limit_reached` | Monthly output used (social-ready copies and MOV/WebM/GIF conversions share it): Free 2 min, Starter 30 min, Pro 120 min; report the reset/upgrade choice. For a MOV/WebM nothing was stored: convert locally and upload the MP4 |
 | `enrichment_duration_too_short` / `enrichment_duration_too_long` | Video accepts 1 second through 10 minutes; audio accepts up to 10 minutes. Keep and report the hosted original |
 | `enrichment_source_too_large` / audio size error | Video accepts up to 100 MB; audio accepts up to 25,000,000 bytes. Keep and report the hosted original |
 | `enrichment_limit_reached` | Audio and video share the media-enrichment allowance. Report usage/reset information; do not retry in a loop |
@@ -330,21 +338,33 @@ pixelvault save "$OUTPUT_URL" --markdown
 pixelvault save speech.mp3 --json
 ```
 
-- PixelVault identifies image, PDF, MP4 or audio from the file's first bytes, so links
+- PixelVault identifies image, PDF, MP4, MOV, WebM or audio from the file's first bytes (MOV and WebM become MP4), so links
   served as `application/octet-stream` work. `--json` reports `kind` and `source_host`.
 - Use the provider's run or request id in `--idempotency-key`: a retry returns the file
   the first call saved instead of a second copy.
 - Never paste the provider's link into a PR, README or reply instead: it stops working.
 - Video and audio need a verified email; images and PDFs follow the normal allowance.
-- For files over 10 MB on disk, use `pixelvault upload` (images, PDFs, MP4) or
+- For files over 10 MB on disk, use `pixelvault upload` (images, PDFs, MP4/MOV/WebM) or
   `pixelvault audio upload`.
 
-## MP4 videos
+## Videos (MP4, MOV, WebM, GIF)
 
 Local video uploads require CLI 0.15.0+; public URL imports require 0.16.0+;
-private video uploads require 0.17.0+; one-step social-ready upload requires 0.20.0+:
+private video uploads require 0.17.0+; one-step social-ready upload requires 0.20.0+;
+MOV/WebM uploads and `--normalize` require 0.34.0+:
 
-- MP4 only. Upload stores the original bytes unchanged.
+- MP4 uploads store the original bytes unchanged.
+- MOV and WebM (and a GIF with `--normalize`) are converted to an H.264/AAC MP4
+  with fast start, up to 1920 px, filename ending `.mp4`. This works for clips up to
+  60 seconds and 100 MB and spends the social-ready allowance; longer files fail
+  before anything is stored, so convert them locally first. A GIF without
+  `--normalize` is uploaded as an image.
+- `--normalize` on an MP4 makes it play everywhere: a lossless fast-start fix at any
+  length (free), or conversion of HEVC and other codecs up to 60 seconds; otherwise
+  the MP4 is kept as uploaded. The CLI prints what happened on stderr, and every
+  video's JSON has `normalization` (`converted`/`remuxed`/`unchanged`/`skipped`,
+  `from`, and `seconds` or `reason`). Report that instead of claiming a conversion
+  that did not happen. A normalized upload is already social-ready.
 - A stored 640×360 JPEG poster frame is returned as `poster_url` when generation succeeds.
 - Upload limits: Free 25 MB, Starter 100 MB, Pro 250 MB.
 - The CLI streams local videos and automatically uses multipart upload above
