@@ -35,6 +35,40 @@ needs something Path A is weak at (accurate text rendered inside the image, phot
 faces), or Path A is out of credits and the user has an OpenRouter key. If you are
 unsure, try Path A first: it is one command and a failed call is refunded.
 
+## Brand style (both paths)
+
+A PixelVault project can store a **brand style**: up to 600 characters describing
+the look (medium, palette, mood, what to avoid) that goes in front of every
+generation prompt in the project. With one saved, write prompts that describe
+only the subject, and every image in the project still looks the same.
+
+```bash
+PV_KEY="${PIXELVAULT_API_KEY:-$(jq -r '.api_key // empty' ~/.pixelvault/config.json 2>/dev/null)}"
+
+# Read the current project's style (empty output: none set)
+curl -fsS https://api.pixelvault.dev/v1/projects -H "Authorization: Bearer $PV_KEY" \
+  | jq -r '[.data[] | select(.current)][0].brand.style // empty'
+```
+
+Save or change it only when the user asks for a consistent look across images.
+The dashboard has it under Settings → Brand style, and the MCP server has
+`update_project`. Over HTTP:
+
+```bash
+PROJECT_ID="$(curl -fsS https://api.pixelvault.dev/v1/projects -H "Authorization: Bearer $PV_KEY" \
+  | jq -r '[.data[] | select(.current)][0].id')"
+curl -fsS -X PATCH "https://api.pixelvault.dev/v1/projects/$PROJECT_ID" \
+  -H "Authorization: Bearer $PV_KEY" -H "Content-Type: application/json" \
+  -d "$(jq -n --arg s "flat vector illustration, deep navy background, teal and orange accents, minimal, no text" '{brand:{style:$s}}')"
+# {"brand":{"style":null}} removes it
+```
+
+- **Path A** applies it on the server automatically; `--json` shows
+  `generation.style_applied`. Style and prompt together must fit in 2,000
+  characters, or the call fails with `validation_error` before any credit is used.
+- **Path B** doesn't go through PixelVault's generator, so step 3 below reads the
+  style and puts it in front of the prompt itself.
+
 ## Path A: built-in generation (default)
 
 Needs `pixelvault-cli` 0.10.0 or newer, configured with a **secret** key whose
@@ -52,7 +86,8 @@ account has a verified email.
    ```
 
 2. **Generate.** stdout is only the hosted URL; the credits used and left go to
-   stderr, so capture stdout:
+   stderr, so capture stdout. If the project has a brand style, describe only the
+   subject: PixelVault adds the style.
 
    ```bash
    URL="$(pixelvault generate "flat vector blog hero, a robot writing at a laptop, soft gradient, no text")"
@@ -157,6 +192,12 @@ missing key or a broken file.
    ```bash
    MODEL="${MODEL:-google/gemini-3.1-flash-image}"
    PROMPT="a flat vector blog hero, a robot writing at a laptop, soft gradient, 16:9, no text"
+
+   # Same look as Path A: put the project's brand style (if any) in front of the prompt
+   PV_KEY="${PIXELVAULT_API_KEY:-$(jq -r '.api_key // empty' ~/.pixelvault/config.json 2>/dev/null)}"
+   STYLE="$(curl -fsS https://api.pixelvault.dev/v1/projects -H "Authorization: Bearer $PV_KEY" \
+     | jq -r '[.data[] | select(.current)][0].brand.style // empty')" || STYLE=""
+   if [ -n "$STYLE" ]; then PROMPT="$STYLE"$'\n\n'"$PROMPT"; fi
 
    body="$(jq -n --arg m "$MODEL" --arg p "$PROMPT" \
      '{model:$m, modalities:["image","text"], messages:[{role:"user", content:$p}]}')"
