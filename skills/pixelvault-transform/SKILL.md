@@ -54,7 +54,7 @@ pixelvault sign-url img_private --expires 30m --params '{"size":"card","dpr":2}'
 
 | Param | Values | Effect |
 |-------|--------|--------|
-| `size` | Built-in (`s` \| `m` \| `l` \| `social` \| `square` \| `portrait`) or custom preset name | Named preset. Built-ins: `s`=256w, `m`=640w, `l`=1280w, `social`=1200×630, `square`=800×800, `portrait`=800×1000. |
+| `size` | Built-in (`s` \| `m` \| `l` \| `social` \| `square` \| `portrait`) or custom preset name | Named preset. Built-ins: `s`=256w, `m`=640w, `l`=1280w, `social`=1200×630, `square`=1080×1080, `portrait`=1080×1350. |
 | `w`, `h` | pixels (1–4000) | Width/height (snapped to a discrete set for cache efficiency). |
 | `fit` | `scale-down` \| `contain` \| `cover` \| `crop` \| `pad` | Resize mode. `scale-down` (default) never upscales. |
 | `fmt` | `auto` \| `webp` \| `avif` \| `jpg` \| `png` | Output format. `auto` negotiates AVIF/WebP via `Accept`. |
@@ -62,7 +62,7 @@ pixelvault sign-url img_private --expires 30m --params '{"size":"card","dpr":2}'
 | `dpr` | `1`–`3` (snapped to `1`, `1.5`, `2`) | Retina device pixel ratio multiplier (with `w` or `h`). |
 | `trim` | `border` (or `auto`) | Auto-trim uniform outer whitespace/borders before resizing. |
 | `anim` | `false` \| `true` | `anim=false` flattens an animated GIF/WebP to its first frame. |
-| `metadata` | `none` \| `copyright` \| `keep` | EXIF/C2PA retention (`none` strips metadata by default). |
+| `metadata` | `none` \| `copyright` \| `keep` | What metadata a transformed image keeps. Any transform drops PNG text/XMP chunks; `keep` carries only a trimmed XMP packet. The plain URL (no params) serves the original bytes, C2PA content credentials included, so link that to keep provenance. |
 | `segment` | `foreground` | AI background removal → transparent cut-out. |
 | `background` | `white`, `%23ffaa00` (hex — percent-encode the `#`), `rgba(...)` | Fill behind a removed background. |
 | `gravity` | `auto` \| `face` \| `left` \| `right` \| `top` \| `bottom` | Crop gravity (with `fit=cover`/`crop`). `face` is face-aware. |
@@ -100,6 +100,19 @@ pixelvault sign-url img_private --expires 30m --params '{"size":"card","dpr":2}'
                                                          Positioned corner watermark
 ?text=DRAFT&text_pos=center&text_color=%23ffffff&text_size=48&text_opacity=0.7
                                                          Centered text watermark
+```
+
+## Blog heroes and social cards
+
+A hosted hero is served exactly as uploaded, often a PNG of several hundred KB.
+Link a transform instead: an 873 KB 1376×768 PNG hero is 26 KB at
+`?w=1600&fmt=auto&q=85` and 22 KB at `?size=social&fmt=auto` (1200×630 OG card).
+`w` never upscales. For a team or a site, save it once as a preset (CLI 0.29.0+,
+see below) and paste `?size=blog-hero` URLs:
+
+```bash
+pixelvault presets set blog-hero "w=1600&fmt=auto&q=85"
+# https://img.pixelvault.dev/proj_abc/img_xyz.png?size=blog-hero
 ```
 
 ## Custom named presets & strict mode (CLI 0.29.0+)
