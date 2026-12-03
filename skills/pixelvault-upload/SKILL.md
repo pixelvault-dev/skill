@@ -280,8 +280,9 @@ pixelvault upload diagram.svg --json
 pixelvault upload report.pdf
 # → https://img.pixelvault.dev/proj_abc/img_xyz.pdf
 
-# Public raster uploads also include optimized_url (WebP/AVIF, usually much smaller) in --json output.
-# `--optimized` prints it instead of url, and falls back to url when there is none (SVG, GIF, private).
+# Public raster uploads also include optimized_url (WebP/AVIF, usually much smaller) and preview_url
+# (640 px wide WebP/AVIF; fetch it to check the image) in --json output.
+# `--optimized` prints optimized_url instead of url, and falls back to url when there is none (SVG, GIF, PDF, private).
 
 # Bulk upload
 pixelvault upload ./assets/*.png --folder assets

@@ -56,8 +56,9 @@ jq -r '.data.url as $u | if ($u | test("^https://img\\.pixelvault\\.dev/[^?#]+\\
 | Private signed links | No | Yes |
 | Change visibility, password share links | No | Yes |
 | Smaller WebP/AVIF link (`data.optimized_url`) | No | Yes (public raster images) |
+| 640 px preview to check the upload (`data.preview_url`) | No | Yes (public raster images) |
 
-With a key, public raster uploads (PNG, JPEG, WebP, AVIF) also return `data.optimized_url`: the same image as WebP or AVIF, usually far smaller. Prefer it when the link goes into a page, README or email, and keep `data.url` as the original. It is absent for SVG, GIF and private uploads, so fall back to `data.url`: `jq -r '.data.optimized_url // .data.url'`.
+With a key, public raster uploads (PNG, JPEG, WebP, AVIF) also return `data.optimized_url`: the same image as WebP or AVIF, usually far smaller. Prefer it when the link goes into a page, README or email, and keep `data.url` as the original. It is absent for SVG, GIF, PDF and private uploads, so fall back to `data.url`: `jq -r '.data.optimized_url // .data.url'`. They also return `data.preview_url`, the image 640 px wide as WebP/AVIF: fetch that, not the original, when you need to look at what you uploaded.
 
 Keyless is the default. Do not ask the user to sign up before the first upload.
 If the user wants links that never expire, tell them to create a free account at

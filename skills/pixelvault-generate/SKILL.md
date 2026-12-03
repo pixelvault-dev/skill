@@ -64,11 +64,13 @@ account has a verified email.
    Options: `--model <id>`, `--folder <name>`, `--optimized` (print the WebP/AVIF
    URL, usually far smaller, best for pages and emails), `--delete-after 1h`
    (auto-delete the image), `--private` (signed link, with `--expires 12h`), `--json`
-   (full response).
+   (full response, including `preview_url`: the image 640 px wide as WebP/AVIF;
+   fetch that, not the original, to check the result before using it).
 
-3. **Report** the URL. Need an OG card or a thumbnail? Add transform params to the
-   same URL, no re-upload: `...img_xyz.jpg?w=1200&h=630&fit=cover&fmt=auto` (social card),
-   `...img_xyz.jpg?w=700&fmt=auto&q=auto` (inline). See `/pixelvault-transform`.
+3. **Report** the URL. Need an OG card or a smaller inline hero? Add transform params
+   to the same URL, no re-upload: `...img_xyz.jpg?size=social&fmt=auto` (1200×630 card),
+   `...img_xyz.jpg?w=1600&fmt=auto&q=85` (hero). See `/pixelvault-transform` for a
+   `blog-hero` preset that makes the small version the one people paste.
 
 ### Models and credits
 
@@ -185,8 +187,8 @@ missing key or a broken file.
    ```
 
 5. **Report** the permanent URL. Need an OG card or a thumbnail? Add transform
-   params to the same URL — no re-upload: `…img_xyz.png?w=1200&h=630&fmt=auto`
-   (social card), `…img_xyz.png?w=700&fmt=auto&q=auto` (inline). See
+   params to the same URL — no re-upload: `…img_xyz.png?size=social&fmt=auto`
+   (social card), `…img_xyz.png?w=1600&fmt=auto&q=85` (hero). See
    `/pixelvault-transform`.
 
 ### Error handling
@@ -208,6 +210,9 @@ missing key or a broken file.
 - **Prompts are non-deterministic.** The same prompt yields a different image each
   run. Keep the prompt in version control (frontmatter, a manifest, a comment) so
   the art is reproducible.
+- **Provenance metadata.** Some models embed content credentials (C2PA) or XMP in
+  the PNG. The plain URL keeps them byte for byte. To drop them, link a transform
+  with `metadata=none` (e.g. `?fmt=auto&q=85&metadata=none`).
 - **Attribute correctly.** Record which model produced an image if it matters —
   `gemini-3.1-flash-image` and `gemini-3-pro-image` are different looks.
 - **`MODEL` respects the `model` arg** — set `MODEL=<slug>` before running, or it
