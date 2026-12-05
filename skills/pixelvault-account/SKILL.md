@@ -1,19 +1,19 @@
 ---
 name: pixelvault-account
-description: Check PixelVault quota/usage, manage API keys, custom domains, and signed media lifecycle webhooks, and start an upgrade or open the billing portal. Use before a bulk upload ("do I have room for 200 images?", "how much storage is left?", "what plan am I on?"), when the user asks to "list my API keys", "rotate my PixelVault key", "revoke a key", "use my own media domain", "configure a branded URL", "create a webhook", "notify me when media changes or an asynchronous job finishes", "show webhook failures", "upgrade my PixelVault plan", "change or cancel my subscription", or after a quota/limit error on upload.
+description: Check PixelVault quota/usage and how often hosted files were viewed, manage API keys, custom domains, and signed media lifecycle webhooks, and start an upgrade or open the billing portal. Use before a bulk upload ("do I have room for 200 images?", "how much storage is left?", "what plan am I on?"), when the user asks "how many views did my images get?", "where is my screenshot being viewed?", "which of my images are most viewed?", "list my API keys", "rotate my PixelVault key", "revoke a key", "use my own media domain", "configure a branded URL", "create a webhook", "notify me when media changes or an asynchronous job finishes", "show webhook failures", "upgrade my PixelVault plan", "change or cancel my subscription", or after a quota/limit error on upload.
 args:
   - name: action
-    description: What to do - usage, keys, domains list/add/refresh/delete, webhooks list/create/update/delete/deliveries/rotate-secret, upgrade <starter|pro>, or billing
+    description: What to do - usage, views [--days 7|30|90] [--file <id>], keys, domains list/add/refresh/delete, webhooks list/create/update/delete/deliveries/rotate-secret, upgrade <starter|pro>, or billing
     required: false
 ---
 
 # PixelVault Account
 
-Check quota and usage, manage API keys, custom domains, and signed media lifecycle webhooks, and start a plan upgrade or open the billing portal.
+Check quota, usage and views, manage API keys, custom domains, and signed media lifecycle webhooks, and start a plan upgrade or open the billing portal.
 
 ## Prerequisites
 
-Requires `pixelvault-cli` **0.26.0 or newer** for custom domains and branded URL output, **0.6.0 or newer** for `usage` and `keys`, **0.7.0 or newer** for `upgrade` and `billing`, **0.21.0 or newer** for basic `webhooks`, and **0.22.0 or newer** for all lifecycle event names (`pixelvault --help` should list them). Update with `npm install -g pixelvault-cli@latest`. If the CLI is missing or unconfigured, tell the user to run `/pixelvault-setup`.
+Requires `pixelvault-cli` **0.26.0 or newer** for custom domains and branded URL output, **0.6.0 or newer** for `usage` and `keys`, **0.7.0 or newer** for `upgrade` and `billing`, **0.21.0 or newer** for basic `webhooks`, **0.22.0 or newer** for all lifecycle event names, and **0.35.0 or newer** for `views` (`pixelvault --help` should list them). Update with `npm install -g pixelvault-cli@latest`. If the CLI is missing or unconfigured, tell the user to run `/pixelvault-setup`.
 
 These endpoints need a **secret** key (`pv_live_...`). Publishable keys get a 403. `upgrade`, `billing`, and custom-domain provisioning need a **live** key: `pv_test_...` keys are refused too. Custom domains and webhooks require Starter or Pro.
 
@@ -27,6 +27,19 @@ pixelvault usage --json   # the API `data` object
 Reports storage and uploads against plan limits; generation/edit credits and video optimization/enrichment seconds; and the UTC reset. `bandwidth` always includes the real limit, `unit: "bytes"`, accounting period, and reset. The CDN counter is approximate and is not reliably readable by the API, so it currently returns `status: "unavailable"` with `used`, `remaining`, and `measured_at` set to `null`. Null means unknown, never zero. The contract distinguishes numeric zero (`available`), no limit (`unlimited`), and stale accounting (`freshness: "delayed"`).
 
 Before uploading N files, compare `remaining.uploads` and `remaining.storage_bytes` to what you are about to send. Check the relevant credit/seconds object before paid processing. A usage check does not reserve capacity or guarantee that a later CDN link will serve.
+
+## Check views
+
+```bash
+pixelvault views                      # last 30 days: total, sites, countries, most viewed files
+pixelvault views --days 7             # 7, 30 or 90 (90 needs Starter or Pro)
+pixelvault views --file img_abc123    # one file
+pixelvault views --json               # the API `data` object, with the daily series
+```
+
+A view is a file delivered by the CDN; loads from PixelVault's own pages (the dashboard, share pages) don't count. Counts are estimates from sampled traffic, so say "about 1,200 views", never an exact number. The report has `total` and `previous_total` (the equally long period before; `null` for 90 days), `sites` (top 10 referring hosts), `other_sites` (the rest, plus referrers that can't be named), `direct` (no referring site: links opened directly, apps), `countries`, and `files` (the 20 most viewed, each with `top_site`; a deleted file keeps its count with `filename: null`). Per-file counts start on `per_file_since` (2026-12-05). Reports are cached for up to an hour, so a view that just happened may not show yet.
+
+Use it to answer "did the screenshot in my PR or README get seen, and from where?": look up the file id (`/pixelvault-list`), then `pixelvault views --file <id>`.
 
 ## List keys
 
@@ -145,6 +158,8 @@ Prints a Stripe billing-portal URL (`--json` for `{ "url": ... }`). The user ope
 | Revoking the key in use | `cannot_revoke_current_key` (409): switch to another key first |
 | Revoking a publishable key | `not_found` (404): only secret keys are revocable |
 | Publishable key used | 403: use a secret key |
+| `views --days 90` on Free | `views_history_requires_paid_plan` (402): use 7 or 30 days, or explain Starter/Pro; upgrade only with user approval |
+| View counts can't be read | `views_unavailable` (503): retry in a few minutes |
 | Webhooks on Free | `webhooks_require_paid_plan` (402): explain Starter/Pro availability; upgrade only with user approval |
 | Custom domains on Free | `custom_domains_require_paid_plan` (402): explain Starter/Pro availability; upgrade only with user approval |
 | Starter 1 / Pro 3 domains used | `custom_domain_limit_reached` (409): delete one or upgrade |
@@ -167,6 +182,7 @@ All at `https://api.pixelvault.dev` with `Authorization: Bearer $PIXELVAULT_API_
 
 ```bash
 curl -s -H "Authorization: Bearer $PIXELVAULT_API_KEY" https://api.pixelvault.dev/v1/usage
+curl -s -H "Authorization: Bearer $PIXELVAULT_API_KEY" "https://api.pixelvault.dev/v1/images/views?days=30"
 curl -s -H "Authorization: Bearer $PIXELVAULT_API_KEY" https://api.pixelvault.dev/v1/keys
 curl -s -X POST -H "Authorization: Bearer $PIXELVAULT_API_KEY" -H "Content-Type: application/json" \
   -d '{"label":"ci","environment":"live"}' https://api.pixelvault.dev/v1/keys
@@ -187,8 +203,8 @@ curl -s -X POST -H "Authorization: Bearer $PIXELVAULT_API_KEY" -H "Content-Type:
 curl -s -X POST -H "Authorization: Bearer $PIXELVAULT_API_KEY" https://api.pixelvault.dev/v1/billing/portal   # -> { "url": ... }
 ```
 
-Responses are wrapped in `{"data": ...}`. When piping a created key or webhook, extract `data.api_key` or `data.signing_secret` straight into a secret store; do not print the response. Docs: <https://pixelvault.dev/docs/limits/#usage>, <https://pixelvault.dev/docs/authentication/#api-keys>, <https://pixelvault.dev/docs/webhooks/> and <https://pixelvault.dev/docs/billing/#api>.
+Responses are wrapped in `{"data": ...}`. When piping a created key or webhook, extract `data.api_key` or `data.signing_secret` straight into a secret store; do not print the response. Docs: <https://pixelvault.dev/docs/limits/#usage>, <https://pixelvault.dev/docs/guides/views/>, <https://pixelvault.dev/docs/authentication/#api-keys>, <https://pixelvault.dev/docs/webhooks/> and <https://pixelvault.dev/docs/billing/#api>.
 
 ## Report
 
-Summarize usage in plain terms (e.g. "12 of 500 uploads used, 189 MB storage left, resets 2026-11-01"). For keys, show ids, labels, and last-used times, never raw key values. For custom domains, show id, hostname, CNAME target, ownership record when present, and both readiness states; never claim a pending certificate is ready. For webhooks, show ids, URLs, active state, subscriptions, and delivery status; never repeat signing secrets. For upgrade/billing, hand the URL to the user and say what happens next (they pay on Stripe, then `pixelvault usage` shows the new plan); never repeat the URL elsewhere.
+Summarize usage in plain terms (e.g. "12 of 500 uploads used, 189 MB storage left, resets 2026-11-01"). Summarize views the same way, as estimates (e.g. "about 7,900 views in the last 30 days, up from 5,900; most from github.com; hero.png is the most viewed"). For keys, show ids, labels, and last-used times, never raw key values. For custom domains, show id, hostname, CNAME target, ownership record when present, and both readiness states; never claim a pending certificate is ready. For webhooks, show ids, URLs, active state, subscriptions, and delivery status; never repeat signing secrets. For upgrade/billing, hand the URL to the user and say what happens next (they pay on Stripe, then `pixelvault usage` shows the new plan); never repeat the URL elsewhere.
