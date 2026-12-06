@@ -1,19 +1,19 @@
 ---
 name: pixelvault-account
-description: Check PixelVault quota/usage and how often hosted files were viewed, manage API keys, custom domains, and signed media lifecycle webhooks, and start an upgrade or open the billing portal. Use before a bulk upload ("do I have room for 200 images?", "how much storage is left?", "what plan am I on?"), when the user asks "how many views did my images get?", "where is my screenshot being viewed?", "which of my images are most viewed?", "list my API keys", "rotate my PixelVault key", "revoke a key", "use my own media domain", "configure a branded URL", "create a webhook", "notify me when media changes or an asynchronous job finishes", "show webhook failures", "upgrade my PixelVault plan", "change or cancel my subscription", or after a quota/limit error on upload.
+description: Check PixelVault quota/usage and how often hosted files were viewed, manage API keys, publishable browser keys, custom domains, and signed media lifecycle webhooks, and start an upgrade or open the billing portal. Use before a bulk upload ("do I have room for 200 images?", "how much storage is left?", "what plan am I on?"), when the user asks "how many views did my images get?", "where is my screenshot being viewed?", "which of my images are most viewed?", "list my API keys", "rotate my PixelVault key", "revoke a key", "create a publishable key for the paste widget", "allow another domain to upload", "use my own media domain", "configure a branded URL", "create a webhook", "notify me when media changes or an asynchronous job finishes", "show webhook failures", "upgrade my PixelVault plan", "change or cancel my subscription", or after a quota/limit error on upload.
 args:
   - name: action
-    description: What to do - usage, views [--days 7|30|90] [--file <id>], keys, domains list/add/refresh/delete, webhooks list/create/update/delete/deliveries/rotate-secret, upgrade <starter|pro>, or billing
+    description: What to do - usage, views [--days 7|30|90] [--file <id>], keys, keys publishable list/create/update/delete, domains list/add/refresh/delete, webhooks list/create/update/delete/deliveries/rotate-secret, upgrade <starter|pro>, or billing
     required: false
 ---
 
 # PixelVault Account
 
-Check quota, usage and views, manage API keys, custom domains, and signed media lifecycle webhooks, and start a plan upgrade or open the billing portal.
+Check quota, usage and views, manage API keys (secret and publishable), custom domains, and signed media lifecycle webhooks, and start a plan upgrade or open the billing portal.
 
 ## Prerequisites
 
-Requires `pixelvault-cli` **0.26.0 or newer** for custom domains and branded URL output, **0.6.0 or newer** for `usage` and `keys`, **0.7.0 or newer** for `upgrade` and `billing`, **0.21.0 or newer** for basic `webhooks`, **0.22.0 or newer** for all lifecycle event names, and **0.35.0 or newer** for `views` (`pixelvault --help` should list them). Update with `npm install -g pixelvault-cli@latest`. If the CLI is missing or unconfigured, tell the user to run `/pixelvault-setup`.
+Requires `pixelvault-cli` **0.26.0 or newer** for custom domains and branded URL output, **0.6.0 or newer** for `usage` and `keys`, **0.7.0 or newer** for `upgrade` and `billing`, **0.21.0 or newer** for basic `webhooks`, **0.22.0 or newer** for all lifecycle event names, **0.35.0 or newer** for `views`, and **0.36.0 or newer** for `keys publishable` (`pixelvault --help` should list them). Update with `npm install -g pixelvault-cli@latest`. If the CLI is missing or unconfigured, tell the user to run `/pixelvault-setup`.
 
 These endpoints need a **secret** key (`pv_live_...`). Publishable keys get a 403. `upgrade`, `billing`, and custom-domain provisioning need a **live** key: `pv_test_...` keys are refused too. Custom domains and webhooks require Starter or Pro.
 
@@ -66,7 +66,7 @@ KEY=$(pixelvault keys create --label ci --env live)
 pixelvault keys revoke <id>
 ```
 
-Only **secret** keys can be revoked (a publishable key id returns not found). The key making the request cannot revoke itself.
+Only **secret** keys can be revoked here (a publishable key id returns not found; use `pixelvault keys publishable delete`). The key making the request cannot revoke itself.
 
 ## Rotate a key
 
@@ -76,6 +76,25 @@ Only **secret** keys can be revoked (a publishable key id returns not found). Th
 4. Revoke it using the new key: `pixelvault keys revoke <old-id>`.
 
 The self-revoke guard is best-effort. If you lock yourself out, the user can recover with **Regenerate** in the dashboard.
+
+## Publishable keys (browser uploads)
+
+A publishable key (`pv_pub_...`) lets a web page upload images straight from the browser, for example with the [paste-and-host widget](https://pixelvault.dev/docs/paste/). It can only upload images, and only from the exact origins on its allowlist, so it is safe to put in front-end code. Use one when the user wants uploads from their own site; never put a secret key in a page.
+
+```bash
+pixelvault keys publishable list     # id, prefix, label, origins, last used, recently blocked origins
+PUB=$(pixelvault keys publishable create --origins https://app.example.com,http://localhost:3000 --label docs)
+pixelvault keys publishable update <id> --origins https://app.example.com,https://www.example.com
+pixelvault keys publishable update <id> --clear-label
+pixelvault keys publishable delete <id>
+```
+
+- `--origins` takes 1-20 bare origins (scheme, host, optional port; no path). HTTPS only, except `http://localhost`, `127.0.0.1` and `[::1]` for local development.
+- `create` prints only the raw key on stdout, shown once. Unlike a secret key it may go into the site's code or config, but it still belongs to the user's project: put it where the user asked, not in chat logs.
+- `update --origins` replaces the whole list and keeps the key, so pages already using it keep working. Include every origin to keep.
+- When an embed's uploads fail, run `list`: "blocked recently" shows the origins that were refused (often `www.` vs the bare domain, or a staging host). Anyone holding the public key can add entries there, so treat them as hints and confirm with the user before allowing one.
+- `delete` stops uploads with that key immediately. Publishable keys count toward the 25 keys per project.
+- Agents on MCP have the same operations as `list_publishable_keys`, `create_publishable_key`, `update_publishable_key` and `delete_publishable_key`. Secret keys are never managed over MCP.
 
 ## Manage custom domains
 
@@ -156,8 +175,11 @@ Prints a Stripe billing-portal URL (`--json` for `{ "url": ... }`). The user ope
 | Max 25 keys per project | `key_limit_reached` (409): revoke an unused key first |
 | 20 key changes per hour per project | `rate_limit_exceeded` (429): wait for `Retry-After` seconds |
 | Revoking the key in use | `cannot_revoke_current_key` (409): switch to another key first |
-| Revoking a publishable key | `not_found` (404): only secret keys are revocable |
-| Publishable key used | 403: use a secret key |
+| Revoking a publishable key with `keys revoke` | `not_found` (404): use `pixelvault keys publishable delete` |
+| Unknown publishable key id | `not_found` (404): check `pixelvault keys publishable list` |
+| Origin with a path, or plain `http` on a public host | `validation_error` (400): use a bare origin like `https://app.example.com` |
+| Publishable key used to manage keys | `publishable_key_management_forbidden` (403): use a secret key |
+| Publishable key used elsewhere | 403: use a secret key |
 | `views --days 90` on Free | `views_history_requires_paid_plan` (402): use 7 or 30 days, or explain Starter/Pro; upgrade only with user approval |
 | View counts can't be read | `views_unavailable` (503): retry in a few minutes |
 | Webhooks on Free | `webhooks_require_paid_plan` (402): explain Starter/Pro availability; upgrade only with user approval |
@@ -187,6 +209,12 @@ curl -s -H "Authorization: Bearer $PIXELVAULT_API_KEY" https://api.pixelvault.de
 curl -s -X POST -H "Authorization: Bearer $PIXELVAULT_API_KEY" -H "Content-Type: application/json" \
   -d '{"label":"ci","environment":"live"}' https://api.pixelvault.dev/v1/keys
 curl -s -X DELETE -H "Authorization: Bearer $PIXELVAULT_API_KEY" https://api.pixelvault.dev/v1/keys/<id>
+curl -s -H "Authorization: Bearer $PIXELVAULT_API_KEY" https://api.pixelvault.dev/v1/publishable-keys
+curl -s -X POST -H "Authorization: Bearer $PIXELVAULT_API_KEY" -H "Content-Type: application/json" \
+  -d '{"allowed_origins":["https://app.example.com"],"label":"docs"}' https://api.pixelvault.dev/v1/publishable-keys
+curl -s -X PATCH -H "Authorization: Bearer $PIXELVAULT_API_KEY" -H "Content-Type: application/json" \
+  -d '{"allowed_origins":["https://app.example.com","https://www.example.com"]}' https://api.pixelvault.dev/v1/publishable-keys/<id>
+curl -s -X DELETE -H "Authorization: Bearer $PIXELVAULT_API_KEY" https://api.pixelvault.dev/v1/publishable-keys/<id>
 curl -s -H "Authorization: Bearer $PIXELVAULT_API_KEY" https://api.pixelvault.dev/v1/custom-domains
 curl -s -X POST -H "Authorization: Bearer $PIXELVAULT_API_KEY" -H "Content-Type: application/json" \
   -d '{"hostname":"media.example.com"}' https://api.pixelvault.dev/v1/custom-domains
@@ -203,8 +231,8 @@ curl -s -X POST -H "Authorization: Bearer $PIXELVAULT_API_KEY" -H "Content-Type:
 curl -s -X POST -H "Authorization: Bearer $PIXELVAULT_API_KEY" https://api.pixelvault.dev/v1/billing/portal   # -> { "url": ... }
 ```
 
-Responses are wrapped in `{"data": ...}`. When piping a created key or webhook, extract `data.api_key` or `data.signing_secret` straight into a secret store; do not print the response. Docs: <https://pixelvault.dev/docs/limits/#usage>, <https://pixelvault.dev/docs/guides/views/>, <https://pixelvault.dev/docs/authentication/#api-keys>, <https://pixelvault.dev/docs/webhooks/> and <https://pixelvault.dev/docs/billing/#api>.
+Responses are wrapped in `{"data": ...}`. When piping a created key or webhook, extract `data.api_key` or `data.signing_secret` straight into a secret store; do not print the response (`data.publishable_key` goes into the site's config instead). Docs: <https://pixelvault.dev/docs/limits/#usage>, <https://pixelvault.dev/docs/guides/views/>, <https://pixelvault.dev/docs/authentication/#api-keys>, <https://pixelvault.dev/docs/authentication/#publishable-keys>, <https://pixelvault.dev/docs/webhooks/> and <https://pixelvault.dev/docs/billing/#api>.
 
 ## Report
 
-Summarize usage in plain terms (e.g. "12 of 500 uploads used, 189 MB storage left, resets 2026-11-01"). Summarize views the same way, as estimates (e.g. "about 7,900 views in the last 30 days, up from 5,900; most from github.com; hero.png is the most viewed"). For keys, show ids, labels, and last-used times, never raw key values. For custom domains, show id, hostname, CNAME target, ownership record when present, and both readiness states; never claim a pending certificate is ready. For webhooks, show ids, URLs, active state, subscriptions, and delivery status; never repeat signing secrets. For upgrade/billing, hand the URL to the user and say what happens next (they pay on Stripe, then `pixelvault usage` shows the new plan); never repeat the URL elsewhere.
+Summarize usage in plain terms (e.g. "12 of 500 uploads used, 189 MB storage left, resets 2026-11-01"). Summarize views the same way, as estimates (e.g. "about 7,900 views in the last 30 days, up from 5,900; most from github.com; hero.png is the most viewed"). For keys, show ids, labels, and last-used times, never raw key values. For publishable keys, show ids, labels, allowed origins and any recently blocked origins. For custom domains, show id, hostname, CNAME target, ownership record when present, and both readiness states; never claim a pending certificate is ready. For webhooks, show ids, URLs, active state, subscriptions, and delivery status; never repeat signing secrets. For upgrade/billing, hand the URL to the user and say what happens next (they pay on Stripe, then `pixelvault usage` shows the new plan); never repeat the URL elsewhere.

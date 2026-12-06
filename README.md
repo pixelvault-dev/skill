@@ -58,7 +58,7 @@ podcast", "make captions for this audio", or any task needing hosted media.
 | `/pixelvault-generate <prompt>` | Generate an image from a prompt and host it. Built-in by default (`pixelvault generate`, only your PixelVault key, monthly credits); OpenRouter for other models |
 | `/pixelvault-email-images` | Host the local images in an email template (Resend, react-email) and rewrite them to permanent CDN URLs |
 | `/pixelvault-desktop` | Get a local screenshot/clipboard image into a remote/cloud agent as a URL (via the PixelVault desktop app) |
-| `/pixelvault-account` | Check quota/usage before bulk uploads; see how often your files were viewed and where; list, create, rotate, and revoke API keys; start a plan upgrade or open the billing portal (needs `pixelvault-cli` 0.6.0+, 0.7.0+ for upgrade/billing, 0.35.0+ for views) |
+| `/pixelvault-account` | Check quota/usage before bulk uploads; see how often your files were viewed and where; list, create, rotate, and revoke API keys; create and update publishable browser keys; start a plan upgrade or open the billing portal (needs `pixelvault-cli` 0.6.0+, 0.7.0+ for upgrade/billing, 0.35.0+ for views, 0.36.0+ for publishable keys) |
 
 ## Quick Start
 
