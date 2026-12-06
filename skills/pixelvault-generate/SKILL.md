@@ -1,12 +1,12 @@
 ---
 name: pixelvault-generate
-description: Generate an image from a text prompt and host it on PixelVault, getting a CDN URL back. By default it uses PixelVault's built-in generation (one command, only your PixelVault key, Cloudflare Workers AI models, monthly credits); for a specific provider model (Gemini / "Nano Banana", etc.) it falls back to OpenRouter. Use when you need to CREATE an image and then embed it somewhere durable - a blog hero, an OG/social card, a README diagram, a docs illustration - and a temporary model URL or a base64 blob won't do. Prompt in, https://img.pixelvault.dev/... URL out.
+description: Generate an image from a text prompt and host it on PixelVault, getting a CDN URL back. By default it uses PixelVault's built-in generation (one command, only your PixelVault key, monthly credits) with FLUX, SDXL, Leonardo, Nano Banana (Gemini) and GPT Image 2 models; for any other OpenRouter model, or to bill your own OpenRouter account, it falls back to OpenRouter. Use when you need to CREATE an image and then embed it somewhere durable - a blog hero, an OG/social card, a README diagram, a docs illustration - and a temporary model URL or a base64 blob won't do. Prompt in, https://img.pixelvault.dev/... URL out.
 args:
   - name: prompt
     description: What image to generate (e.g. "flat vector blog hero, a robot writing at a laptop, soft gradient, no text")
     required: true
   - name: model
-    description: Optional. Built-in path - a PixelVault model id (default flux-1-schnell; sdxl-lightning, sdxl-base, lucid-origin, phoenix-1.0). OpenRouter path - an OpenRouter image-model slug (default google/gemini-3.1-flash-image)
+    description: Optional. Built-in path - a PixelVault model id (default flux-1-schnell; sdxl-lightning, sdxl-base, lucid-origin, phoenix-1.0, nano-banana-2-lite, nano-banana-2.1, nano-banana, nano-banana-2, nano-banana-pro, gpt-image-2). OpenRouter path - an OpenRouter image-model slug (default google/gemini-3.1-flash-image)
     required: false
 ---
 
@@ -26,14 +26,14 @@ image at a durable link.
 |---|---|---|
 | Needs | Your PixelVault key (secret key, verified email) | `OPENROUTER_API_KEY` + your PixelVault key |
 | One command | `pixelvault generate "<prompt>"` | several steps (generate, decode, upload) |
-| Models | FLUX.1 schnell (default), SDXL, Leonardo (open Cloudflare Workers AI models) | Any OpenRouter image model, e.g. Gemini / "Nano Banana" |
+| Models | FLUX.1 schnell (default), SDXL, Leonardo, Nano Banana (Gemini), GPT Image 2 | Any other OpenRouter image model |
 | Cost | Plan credits: free 10 a month, Starter 300, Pro 1,500 | Your OpenRouter spend |
-| Good at | Illustrations, backgrounds, abstract art, hero images | Whatever the chosen model is best at, e.g. text in images |
+| Good at | Illustrations, hero images; Nano Banana / GPT Image 2 for text in images and photoreal | Whatever the chosen model is best at |
 
-**Use Path A unless** the user names a provider or model that only Path B has, or
-needs something Path A is weak at (accurate text rendered inside the image, photoreal
-faces), or Path A is out of credits and the user has an OpenRouter key. If you are
-unsure, try Path A first: it is one command and a failed call is refunded.
+**Use Path A unless** the user names a model only OpenRouter has, wants the
+spend on their own OpenRouter account, or Path A is out of credits (or on the free
+plan, which only gets `flux-1-schnell`) and the user has an OpenRouter key. If you
+are unsure, try Path A first: it is one command and a failed call is refunded.
 
 ## Brand style (both paths)
 
@@ -114,6 +114,17 @@ account has a verified email.
 | `flux-1-schnell` (default) | 1 | All, including Free |
 | `sdxl-lightning`, `sdxl-base` (beta) | 1 | Starter, Pro |
 | `lucid-origin`, `phoenix-1.0` (Leonardo) | 20 | Starter, Pro |
+| `nano-banana-2-lite` (Nano Banana 2 Lite) | 30 | Starter, Pro |
+| `nano-banana-2.1` (Nano Banana 2.1) | 30 | Starter, Pro |
+| `nano-banana` (Nano Banana, Gemini 2.5 Flash Image) | 35 | Starter, Pro |
+| `nano-banana-2` (Nano Banana 2) | 60 | Starter, Pro |
+| `nano-banana-pro` (Nano Banana Pro) | 115 | Starter, Pro |
+| `gpt-image-2` (GPT Image 2) | 190 | Starter, Pro |
+
+All outputs are 1024×1024. Most models take ~3-15 s; `gpt-image-2` takes ~90 s,
+so allow ~2 minutes. **Never retry a timed-out generate** (it is not idempotent);
+if the client disconnects, the credits are refunded within the hour. Google models
+run on zero-data-retention endpoints and `gpt-image-2` on no-training endpoints.
 
 Credits reset on the 1st of each month (UTC). A failed generation is refunded,
 deleting an image does not give its credit back, and a generated image also counts
@@ -128,9 +139,10 @@ toward your normal upload and storage limits.
 | `model_requires_paid_plan` (402) | The free plan can only use `flux-1-schnell`; drop `--model` or upgrade |
 | `email_verification_required` (403) | The account must verify its email first (`/pixelvault-setup`) |
 | `generation_forbidden` (403) | A publishable key was used; generation needs a **secret** key |
-| `prompt_rejected` (422) | Prompts that clearly ask for adult content are refused; reword |
-| `rate_limit_exceeded` (429) | 60 generations per hour per account, or the day's capacity: wait and retry later |
-| `generation_failed` / `generation_unavailable` / `generation_timeout` (502/503/504) | The credit is refunded; safe to retry once |
+| `prompt_rejected` (422) | Prompts that clearly ask for adult content are refused, and the model's own safety filter can refuse too; reword |
+| `rate_limit_exceeded` (429) | 60 generations per hour per account, 1,000 credits a day per account on the premium models (Nano Banana, GPT Image 2), or the day's capacity: wait for `Retry-After` |
+| `generation_failed` / `generation_unavailable` (502/503) | The credit is refunded; safe to retry once (after `Retry-After` if present) |
+| `generation_timeout` (504) / client timeout | **Do not retry** (not idempotent); credits are refunded within the hour. Tell the user |
 | `401` / not authenticated | Run `/pixelvault-setup` or set `PIXELVAULT_API_KEY` |
 
 The first result is a draft: models do not follow every instruction literally, so
@@ -140,7 +152,8 @@ using output commercially (Cloudflare's model catalog lists them).
 
 ## Path B: OpenRouter (other models)
 
-Use this when you need a provider model Path A doesn't have.
+Use this for an OpenRouter image model Path A doesn't offer, or when the user wants
+to pay with their own OpenRouter key. Nano Banana and GPT Image 2 no longer need it.
 
 ```
 OpenRouter (image model)  ->  base64  ->  PixelVault  ->  https://img.pixelvault.dev/...
@@ -258,5 +271,4 @@ missing key or a broken file.
   `gemini-3.1-flash-image` and `gemini-3-pro-image` are different looks.
 - **`MODEL` respects the `model` arg** — set `MODEL=<slug>` before running, or it
   falls back to the default.
-- For OpenAI's `gpt-image-1` specifically, call OpenAI's images API directly and
-  host the result with `pixelvault upload` the same way.
+- For OpenAI's `gpt-image-2`, prefer Path A (`--model gpt-image-2`).
