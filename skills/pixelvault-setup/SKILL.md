@@ -32,34 +32,40 @@ If this succeeds, the user is already set up. Show them their current config and
 
 ### 3. Configure authentication
 
-Ask the user which option they prefer. First ask whether they already have a
-PixelVault account (including one created with "Sign in with GitHub/Google").
-If they do, use Option B; never register a second account for them.
+Ask the user for the email address they use, or want to use, for PixelVault.
+Never invent one, and never retry with a variation of one.
 
-**Option A — Existing API key:**
-If the user already has a PixelVault API key, set it directly:
-
-```bash
-pixelvault config set api_key <their-key>
-```
-
-**Option B — Existing account, no key at hand:**
-Ask the user for the email address of their account, then send a sign-in code.
-This works for GitHub/Google sign-ups, which have no password:
+**Option A — Emailed code (default, new or existing account; needs
+`pixelvault-cli` 0.30.0 or newer, so update an older install first):**
 
 ```bash
 pixelvault login --email <their-email>
 ```
 
-A 6-digit code (valid 10 minutes) is emailed to that address. Ask the user for
-it, then finish:
+A 6-digit code (valid 10 minutes) is emailed to that address. If the address
+has no account yet, this creates a free one; GitHub/Google sign-ups sign in the
+same way. Ask the user for the code, then finish:
 
 ```bash
 pixelvault login --email <their-email> --code <code>
 ```
 
 This saves a new API key (labelled "PixelVault CLI" in the dashboard) and marks
-the email verified.
+the email verified, so the 5-image cap on unverified accounts does not apply.
+No password is needed; the user can set one later for dashboard login via
+https://pixelvault.dev/forgot-password/. Disposable/temp-mail domains are
+rejected.
+
+Do not use `pixelvault register` from an agent: it allows one new passwordless
+account per network per hour, starts unverified, and fails for an address that
+already has an account. Option A covers both cases.
+
+**Option B — Existing API key:**
+If the user already has a PixelVault API key, set it directly:
+
+```bash
+pixelvault config set api_key <their-key>
+```
 
 **Option C — Environment variable:**
 For CI/CD or headless usage, suggest adding to their shell profile:
@@ -67,24 +73,6 @@ For CI/CD or headless usage, suggest adding to their shell profile:
 ```bash
 export PIXELVAULT_API_KEY=pv_live_xxx
 ```
-
-**Option D — Create new account:**
-Only if the user has no account. Ask the user for their email address, then
-create a **passwordless** account — do NOT invent or prompt for a password:
-
-```bash
-pixelvault register --email <their-email> --passwordless
-```
-
-This creates the account, saves the API key automatically, and needs no
-password. The user can set a password later to enable dashboard login via the
-web "Forgot password" flow (https://pixelvault.dev/forgot-password/) — an API key
-is all that's needed for uploads.
-
-Note: uploads are limited until the user verifies their email, so use the
-user's real address. Never make up an email address, and never retry with a
-variation of one: if `register` says the email already exists, switch to
-Option B with that same address. Disposable/temp-mail domains are rejected.
 
 ### 4. Verify
 

@@ -61,9 +61,29 @@ jq -r '.data.url as $u | if ($u | test("^https://img\\.pixelvault\\.dev/[^?#]+\\
 With a key, public raster uploads (PNG, JPEG, WebP, AVIF) also return `data.optimized_url`: the same image as WebP or AVIF, usually far smaller. Prefer it when the link goes into a page, README or email, and keep `data.url` as the original. It is absent for SVG, GIF, PDF and private uploads, so fall back to `data.url`: `jq -r '.data.optimized_url // .data.url'`. They also return `data.preview_url`, the image 640 px wide as WebP/AVIF: fetch that, not the original, when you need to look at what you uploaded.
 
 Keyless is the default. Do not ask the user to sign up before the first upload.
-If the user wants links that never expire, tell them to create a free account at
-https://pixelvault.dev/dashboard/ and put the key in `PIXELVAULT_API_KEY`
-(in OpenClaw: `skills.entries["pixelvault-host-image"].apiKey`).
+If the user wants links that do not expire, get them a free API key with an
+emailed code. Ask for their email address (never invent one), then:
+
+```bash
+curl -sS -X POST https://api.pixelvault.dev/v1/auth/device/start \
+  -H "X-PixelVault-Client: pixelvault-skill/host-image" \
+  -H "Content-Type: application/json" -d '{"email":"<their-email>"}'
+```
+
+This emails them a 6-digit code (valid 10 minutes) and creates a free account if
+the address has none (GitHub/Google sign-ups sign in the same way). Ask them for
+the code, then:
+
+```bash
+curl -sS -X POST https://api.pixelvault.dev/v1/auth/device/complete \
+  -H "X-PixelVault-Client: pixelvault-skill/host-image" \
+  -H "Content-Type: application/json" -d '{"email":"<their-email>","code":"<code>"}'
+```
+
+The key is in `data.api_key`, shown once. Put it in `PIXELVAULT_API_KEY`
+(in OpenClaw: `skills.entries["pixelvault-host-image"].apiKey`). Keyless links
+already shared still expire: re-upload those files with the key and use the new
+URLs.
 
 A keyless upload also returns `data.delete_token`, shown only once. Keep it
 alongside the URL (with `data.id`), and never publish it in a PR, README or
