@@ -57,6 +57,7 @@ podcast", "make captions for this audio", or any task needing hosted media.
 | `/pixelvault-ecommerce-catalog <folder or URLs>` | Turn product photos into catalog variants (marketplace white squares, listing/PDP sizes, thumbnails, cut-outs, watermarks) and verify each one before reporting URLs |
 | `/pixelvault-generate <prompt>` | Generate an image from a prompt and host it. Built-in by default (`pixelvault generate`, only your PixelVault key, monthly credits); OpenRouter for other models |
 | `/pixelvault-email-images` | Host the local images in an email template (Resend, react-email) and rewrite them to permanent CDN URLs |
+| `/pixelvault-migrate-website <url>` | Move a website's images to PixelVault: scan a page or site, import only the images the user selects (after they confirm rights), then replace the exact old URLs in the repo from the migration mapping (needs `pixelvault-cli` 0.37.0+) |
 | `/pixelvault-desktop` | Get a local screenshot/clipboard image into a remote/cloud agent as a URL (via the PixelVault desktop app) |
 | `/pixelvault-account` | Check quota/usage before bulk uploads; see how often your files were viewed and where; list, create, rotate, and revoke API keys; create and update publishable browser keys; start a plan upgrade or open the billing portal (needs `pixelvault-cli` 0.6.0+, 0.7.0+ for upgrade/billing, 0.35.0+ for views, 0.36.0+ for publishable keys) |
 
