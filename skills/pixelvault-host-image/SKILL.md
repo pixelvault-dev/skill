@@ -1,6 +1,6 @@
 ---
 name: pixelvault-host-image
-description: Turn a local image file, or an image URL, into a public https link with one curl call. Use when you need a shareable URL for a screenshot, chart, generated image, or diagram, for example to send it in chat, embed it in a post, a PR, or an email. Works with no signup or API key (temporary link, 30 days); add PIXELVAULT_API_KEY for permanent links.
+description: Turn a local image file, or an image URL, into a public https link with one curl call. Use when you need a shareable URL for a screenshot, chart, generated image, or diagram, for example to send it in chat, embed it in a post, a PR, or an email. Works with no signup or API key (temporary link, 30 days); add PIXELVAULT_API_KEY for links with no fixed expiry.
 homepage: https://pixelvault.dev/integrations/openclaw/
 metadata: {"openclaw": {"emoji": "🖼️", "homepage": "https://pixelvault.dev/integrations/openclaw/", "requires": {"bins": ["curl"]}, "primaryEnv": "PIXELVAULT_API_KEY", "envVars": [{"name": "PIXELVAULT_API_KEY", "required": false, "description": "Optional PixelVault secret key (pv_live_...). Without it uploads are keyless and expire after 30 days."}]}}
 ---
@@ -30,6 +30,9 @@ The response is JSON. The link is `data.url`:
 
 To print only the link: pipe the command through `jq -r .data.url`.
 
+A keyless response also carries a top-level `hint` with the same steps for
+getting an API key as [Keyless vs keyed](#keyless-vs-keyed) below.
+
 Reply with that URL. Open it once (`curl -sI <url>`) if the next step depends on it being reachable.
 
 The `X-PixelVault-Client` header only tells PixelVault which skill made the call (a coarse usage count). Keep it on every request.
@@ -51,7 +54,7 @@ jq -r '.data.url as $u | if ($u | test("^https://img\\.pixelvault\\.dev/[^?#]+\\
 
 | | No key | With `PIXELVAULT_API_KEY` |
 |---|---|---|
-| Link lifetime | 30 days (`"temporary": true`) | Permanent |
+| Link lifetime | 30 days (`"temporary": true`) | No fixed expiry (free-plan retention applies) |
 | Import from a URL | No | Yes |
 | Private signed links | No | Yes |
 | Change visibility, password share links | No | Yes |
@@ -61,7 +64,7 @@ jq -r '.data.url as $u | if ($u | test("^https://img\\.pixelvault\\.dev/[^?#]+\\
 With a key, public raster uploads (PNG, JPEG, WebP, AVIF) also return `data.optimized_url`: the same image as WebP or AVIF, usually far smaller. Prefer it when the link goes into a page, README or email, and keep `data.url` as the original. It is absent for SVG, GIF, PDF and private uploads, so fall back to `data.url`: `jq -r '.data.optimized_url // .data.url'`. They also return `data.preview_url`, the image 640 px wide as WebP/AVIF: fetch that, not the original, when you need to look at what you uploaded.
 
 Keyless is the default. Do not ask the user to sign up before the first upload.
-If the user wants links that do not expire, get them a free API key with an
+If the user wants links with no fixed expiry, get them a free API key with an
 emailed code. Ask for their email address (never invent one), then:
 
 ```bash
