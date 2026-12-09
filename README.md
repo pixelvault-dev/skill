@@ -49,8 +49,8 @@ podcast", "make captions for this audio", or any task needing hosted media.
 | Skill | Description |
 |-------|-------------|
 | `/pixelvault-upload <file-or-url>` | Upload images or video, or host/transcribe MP3/WAV/M4A/OGG audio; save an AI output link (Replicate, fal, OpenAI, Runway) before it expires, any file type (`pixelvault-cli` 0.31.0+); get public/signed CDN URLs; manage lifecycle; switch an image or PDF between public and private; create password-protected share links (Starter/Pro); or run video optimization/enrichment |
-| `/pixelvault-host-image` | Zero-install: host a file or URL with one `curl`, no signup (keyless, 30-day links; add a key for permanent). Published on ClawHub for OpenClaw |
-| `/pixelvault-setup` | Install CLI and configure API key |
+| `/pixelvault-host-image` | Zero-install: host a file or URL with one `curl`, no signup (keyless, 30-day links; get a key with an emailed code for links with no fixed expiry). Published on ClawHub for OpenClaw |
+| `/pixelvault-setup` | Install the CLI and get an API key with an emailed code (`pixelvault login --email`, creates the account if needed; needs `pixelvault-cli` 0.30.0+) |
 | `/pixelvault-list` | List recently uploaded images, search them by AI description or tag, and describe an already-uploaded image (alt text, OCR, tags; needs `pixelvault-cli` 0.13.0+ for tags/describe) |
 | `/pixelvault-optimize` | Compress and resize local images (no account needed): `pixelvault optimize` |
 | `/pixelvault-transform` | Resize, Retina DPR, trim, flatten animations, convert, remove backgrounds, apply effects/watermarks/text overlays, manage custom named presets & strict mode, or mint signed transforms for private images |
