@@ -64,7 +64,7 @@ pixelvault upload photo.png --optimized
 # PDF document — URL downloads the original file
 pixelvault upload report.pdf
 
-# Local MP4 video (CLI 0.15.0+; streams the file, multipart above 100 MB)
+# Local MP4 video (CLI 0.15.0+; streams the file; 25 MB on Free, 100 MB on Personal and Studio)
 pixelvault upload demo.mp4
 pixelvault upload demo.mp4 --json
 
@@ -170,9 +170,9 @@ pixelvault upload shot.png --describe --wait --json
 | `command not found: pixelvault` | Tell user to `npm install -g pixelvault-cli` |
 | `No API key configured` | Tell user to run `/pixelvault-setup` or set `PIXELVAULT_API_KEY` |
 | `401 Unauthorized` | API key is invalid — tell user to run `pixelvault login` |
-| `402 ... private assets` / `private_limit_reached` | Free plan's 100-private-asset limit reached (uploads and `visibility <id> private`) — tell the user to delete some or upgrade |
+| `402 ... private assets` / `private_limit_reached` | Free plan's 100-private-asset limit reached (uploads and `visibility <id> private`) — tell the user to delete some or upgrade (Personal, the cheapest paid plan, has unlimited private files) |
 | `idempotency_key_reuse` | That `--idempotency-key` was already used for a different upload (or visibility, or it expired) — use a new key |
-| `413 Payload Too Large` | Images/PDFs: 5 MB Free, 10 MB Starter, 15 MB Pro. Videos: 25 MB Free, 100 MB Starter, 250 MB Pro. Audio originals/enrichment: approved global 25,000,000-byte maximum (not a plan allowance) |
+| `413 Payload Too Large` | Images/PDFs: 5 MB Free, 10 MB Personal and Studio. Video and audio originals: 25 MB Free, 100 MB Personal and Studio; no plan accepts more, by upload or URL import, so compress or trim the file. Audio enrichment sources: 25,000,000 bytes on every plan |
 | `400 invalid_file` | File bytes are not a supported image, PDF, or video (MP4, MOV, WebM, GIF) |
 | `415 unsupported_media_type` | The format is not hosted. From `save`, the message names it (`detected_format`): convert HEIC to JPEG, FLAC/AAC to MP3, AVI to MP4, then save the converted file. MOV and WebM are accepted and converted |
 | `conversion_duration_too_long` / `conversion_source_too_large` | A MOV, WebM or GIF over 60 seconds or 100 MB: nothing was stored. Convert it to MP4 locally (ffmpeg, or the browser tools at pixelvault.dev/tools/mov-to-mp4/ and webm-to-mp4/) and upload the MP4 |
@@ -180,7 +180,7 @@ pixelvault upload shot.png --describe --wait --json
 | `url_fetch_failed` from `save` | The provider link has already expired or never existed. Regenerate the output and save it right away |
 | `optimization_duration_too_long` | Social-ready optimization supports clips up to 60 seconds; report the limit and keep the original URL |
 | `optimization_source_too_large` | Social-ready optimization supports source MP4s up to 100 MB; keep the original URL |
-| `optimization_limit_reached` | Monthly output used (social-ready copies and MOV/WebM/GIF conversions share it): Free 2 min, Starter 30 min, Pro 120 min; report the reset/upgrade choice. For a MOV/WebM nothing was stored: convert locally and upload the MP4 |
+| `optimization_limit_reached` | Monthly output used (social-ready copies and MOV/WebM/GIF conversions share it): Free and Personal 2 min, Studio 30 min; report the reset/upgrade choice (only Studio raises it). For a MOV/WebM nothing was stored: convert locally and upload the MP4 |
 | `enrichment_duration_too_short` / `enrichment_duration_too_long` | Video accepts 1 second through 10 minutes; audio accepts up to 10 minutes. Keep and report the hosted original |
 | `enrichment_source_too_large` / audio size error | Video accepts up to 100 MB; audio accepts up to 25,000,000 bytes. Keep and report the hosted original |
 | `enrichment_limit_reached` | Audio and video share the media-enrichment allowance. Report usage/reset information; do not retry in a loop |
@@ -188,14 +188,14 @@ pixelvault upload shot.png --describe --wait --json
 | Local timeout | The server job is still queued/running. Report IDs and resume with the matching `pixelvault enrich-video <asset_id>` or `pixelvault audio enrich <asset_id>` command |
 | URL passed to `enrich-video` | Unsupported source. Import with `pixelvault upload <url> --json`, then pass the returned video `id` |
 | Missing transcript on a silent video | Expected: transcript is `skipped` with `reason: no_audio`; return the storyboard if complete |
-| `audio_policy_pending` | The deployment is missing its approved 25,000,000-byte ceiling and has failed closed. Do not retry in a loop |
-| Audio `file_too_large` | Audio originals/enrichment exceed the approved global 25,000,000-byte maximum. URL import uses the same product limit; do not claim a plan allowance |
+| Audio `file_too_large` | The audio original is over the plan's limit (25 MB Free, 100 MB Personal and Studio; URL import uses the same limit), or an enrichment source is over 25,000,000 bytes. Compress or trim it |
 | `invalid_audio` / `unsupported_audio_codec` | The bytes are not a supported MP3, PCM/float WAV, AAC M4A, or Opus/Vorbis OGG. Renaming the file does not bypass byte validation |
 | `visibility_change_unsupported` | Videos and audio keep the visibility they were uploaded with. Upload the file again with the wanted visibility |
 | `visibility_change_collection` | The file is in a collection, whose files share one visibility. Upload it again on its own |
 | `visibility_change_conflict` | The file changed or was deleted during the change; nothing moved. Safe to retry |
 | `visibility_change_blocked` | The file was taken down; its visibility cannot change. Do not retry |
-| `share_links_require_paid_plan` (402) | Share links are Starter and Pro only. `pixelvault upgrade starter` prints a checkout URL for the user |
+| `share_link_limit_reached` (402) | Free's 3 active share links are in use. Revoke one (`pixelvault share-link revoke <id>`), or upgrade: Personal and Studio have unlimited links |
+| `share_link_expiry_requires_paid_plan` (402) | Free share links last at most 7 days. Use `--expires 7d` or less, or upgrade to Personal or Studio for up to 90 days |
 | `share_asset_not_private` (409) | Share links protect private media only. Ask the user before making the file private |
 | `share_asset_unsupported` (400) | Audio and PDFs cannot get share links |
 | `share_link_not_found` (404) | Unknown, expired, or revoked link, or the asset was deleted. Run `pixelvault share-link list` |
@@ -258,8 +258,8 @@ accessibility text, show notes, or YouTube/podcast chapters:
    and transcript URLs without changing privacy or deletion TTL.
 
 Audio enrichment accepts hosted MP3/WAV/M4A/OGG originals up to 25,000,000 bytes
-and 10 minutes. Audio and video share the existing enrichment allowance: Free 2,
-Starter 30, Pro 120 minutes per month. Expiry or deletion removes the original and
+and 10 minutes. Audio and video share the existing enrichment allowance: Free and
+Personal 2, Studio 30 minutes per month. Expiry or deletion removes the original and
 transcripts; deleting an active job fails it and refunds reserved seconds. Audio
 editing/conversion, storyboards, and promo copy (social posts, newsletters) are
 intentionally unsupported. Use the transcript or show notes as input to a separate
@@ -367,9 +367,9 @@ MOV/WebM uploads and `--normalize` require 0.34.0+:
   `from`, and `seconds` or `reason`). Report that instead of claiming a conversion
   that did not happen. A normalized upload is already social-ready.
 - A stored 640×360 JPEG poster frame is returned as `poster_url` when generation succeeds.
-- Upload limits: Free 25 MB, Starter 100 MB, Pro 250 MB.
-- The CLI streams local videos and automatically uses multipart upload above
-  100 MB.
+- Upload limits: Free 25 MB, Personal and Studio 100 MB. No plan accepts larger
+  video, by upload or by URL import: compress or trim it first.
+- The CLI streams local videos.
 - For a public HTTP(S) URL, PixelVault fetches the video directly. The source
   must return a valid `Content-Length`.
 - `--private`, `--expires`, `--social`, and `--json` are supported. Folder,
@@ -382,7 +382,7 @@ MOV/WebM uploads and `--normalize` require 0.34.0+:
   poster, and completed social-ready URLs share the requested expiry.
 - `pixelvault optimize-video <id>` starts the same conversion for an existing
   hosted video. The source must be at most 100 MB and 60 seconds.
-- Monthly social-ready output: Free 2 minutes, Starter 30, Pro 120. Failed jobs
+- Monthly social-ready output: Free and Personal 2 minutes, Studio 30. Failed jobs
   refund reserved seconds. Repeating the command reuses a running/completed job.
 - **Video in a PR, issue or README.** GitHub won't play an MP4 hosted elsewhere, so never
   paste a bare `<video>` or MP4 link expecting a player. Use `upload --markdown` (CLI
@@ -412,8 +412,8 @@ Audio hosting requires CLI 0.24.0+; transcription requires 0.25.0+:
   bytes, duration, codec, sample rate, channels, privacy, organization, and expiry.
 - Completed enrichment may include plain text, WebVTT, timestamped JSON, show
   notes Markdown and chapters JSON. Do not invent missing URLs. Audio has no storyboard.
-- Audio and video share the existing enrichment allowance: 2/30/120 monthly
-  minutes on Free/Starter/Pro. Audio enrichment accepts up to 10 minutes and
+- Audio and video share the existing enrichment allowance: 2/2/30 monthly
+  minutes on Free/Personal/Studio. Audio enrichment accepts up to 10 minutes and
   25,000,000 bytes.
 - Public originals and transcripts are stable. Private URLs are bearer links;
   refresh all available URLs with `audio sign` without changing privacy or TTL.
@@ -468,7 +468,7 @@ text found in the image (OCR) and up to 6 short lowercase **tags** (e.g. `boat`,
   by tag: `pixelvault list --tag boat`, with `pixelvault tags` listing them).
 - Forgot `--describe`? Describe the image afterwards with `pixelvault describe <id>`
   (CLI 0.13.0+, see `/pixelvault-list`).
-- Plan quota: Free 20 in total, Starter 1,000/mo, Pro 10,000/mo. Needs a **secret**
+- Plan quota: Free and Personal 20 in total, Studio 1,000/mo. Needs a **secret**
   key and a verified email. If it can't start (quota, unsupported type — only
   JPEG/PNG/WebP/GIF up to 4 MB — or busy), the upload still succeeds and stderr says
   `Description skipped: <reason>`; don't retry in a loop.
@@ -527,14 +527,15 @@ a new URL:
   instead.
 - Making a file private counts toward the Free plan's 100 private assets.
 
-## Password-protected share links (Starter and Pro)
+## Password-protected share links
 
 A share link sends one private image or MP4 video to a person: they open
 `https://pixelvault.dev/s/shr_…`, type the password, and see the media. Use it when
 the user wants to share something privately with a password; use a signed URL when
-a program or page needs the file. Needs CLI 0.28.0+, a secret key, and a Starter or
-Pro plan (Free returns `402 share_links_require_paid_plan`). Public files, audio, and
-PDFs cannot get share links; make an image private first only if the user agrees.
+a program or page needs the file. Needs CLI 0.28.0+ and a secret key. Free allows 3
+active links of up to 7 days; Personal and Studio allow unlimited links of up to 90
+days. Public files, audio, and PDFs cannot get share links; make an image private
+first only if the user agrees.
 
 ```bash
 # Password piped from an environment variable: stays out of shell history and process listings

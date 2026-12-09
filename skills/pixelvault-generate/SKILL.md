@@ -27,12 +27,12 @@ image at a durable link.
 | Needs | Your PixelVault key (secret key, verified email) | `OPENROUTER_API_KEY` + your PixelVault key |
 | One command | `pixelvault generate "<prompt>"` | several steps (generate, decode, upload) |
 | Models | FLUX.1 schnell (default), SDXL, Leonardo, Nano Banana (Gemini), GPT Image 2 | Any other OpenRouter image model |
-| Cost | Plan credits: free 10 a month, Starter 300, Pro 1,500 | Your OpenRouter spend |
+| Cost | Plan credits: Free and Personal 10 a month, Studio 300 | Your OpenRouter spend |
 | Good at | Illustrations, hero images; Nano Banana / GPT Image 2 for text in images and photoreal | Whatever the chosen model is best at |
 
 **Use Path A unless** the user names a model only OpenRouter has, wants the
-spend on their own OpenRouter account, or Path A is out of credits (or on the free
-plan, which only gets `flux-1-schnell`) and the user has an OpenRouter key. If you
+spend on their own OpenRouter account, or Path A is out of credits (or on Free or
+Personal, which only get `flux-1-schnell`) and the user has an OpenRouter key. If you
 are unsure, try Path A first: it is one command and a failed call is refunded.
 
 ## Brand style (both paths)
@@ -111,15 +111,17 @@ account has a verified email.
 
 | Model | Credits per image | Plans |
 |---|---|---|
-| `flux-1-schnell` (default) | 1 | All, including Free |
-| `sdxl-lightning`, `sdxl-base` (beta) | 1 | Starter, Pro |
-| `lucid-origin`, `phoenix-1.0` (Leonardo) | 20 | Starter, Pro |
-| `nano-banana-2-lite` (Nano Banana 2 Lite) | 30 | Starter, Pro |
-| `nano-banana-2.1` (Nano Banana 2.1) | 30 | Starter, Pro |
-| `nano-banana` (Nano Banana, Gemini 2.5 Flash Image) | 35 | Starter, Pro |
-| `nano-banana-2` (Nano Banana 2) | 60 | Starter, Pro |
-| `nano-banana-pro` (Nano Banana Pro) | 115 | Starter, Pro |
-| `gpt-image-2` (GPT Image 2) | 190 | Starter, Pro |
+| `flux-1-schnell` (default) | 1 | All, including Free and Personal |
+| `sdxl-lightning`, `sdxl-base` (beta) | 1 | Studio |
+| `lucid-origin`, `phoenix-1.0` (Leonardo) | 20 | Studio |
+| `nano-banana-2-lite` (Nano Banana 2 Lite) | 30 | Studio |
+| `nano-banana-2.1` (Nano Banana 2.1) | 30 | Studio |
+| `nano-banana` (Nano Banana, Gemini 2.5 Flash Image) | 35 | Studio |
+| `nano-banana-2` (Nano Banana 2) | 60 | Studio |
+| `nano-banana-pro` (Nano Banana Pro) | 115 | Studio |
+| `gpt-image-2` (GPT Image 2) | 190 | Studio |
+
+On Free and Personal, top-up credits also unlock the Studio-only models.
 
 All outputs are 1024×1024. Most models take ~3-15 s; `gpt-image-2` takes ~90 s,
 so allow ~2 minutes. **Never retry a timed-out generate** (it is not idempotent);
@@ -135,8 +137,8 @@ toward your normal upload and storage limits.
 | Error | Action |
 |-------|--------|
 | `command not found: pixelvault` / unknown command `generate` | `npm install -g pixelvault-cli@latest` (needs 0.10.0+) |
-| `generation_credits_exhausted` (402) | Out of credits until the 1st. **Do not retry.** Tell the user, offer an upgrade, or switch to Path B |
-| `model_requires_paid_plan` (402) | The free plan can only use `flux-1-schnell`; drop `--model` or upgrade |
+| `generation_credits_exhausted` (402) | Out of credits until the 1st. **Do not retry.** Tell the user, offer a top-up pack or Studio (only Studio raises the allowance, to 300 a month), or switch to Path B |
+| `model_requires_paid_plan` (402) | Free and Personal can only use `flux-1-schnell`; drop `--model`, buy top-up credits, or upgrade to Studio |
 | `email_verification_required` (403) | The account must verify its email first (`/pixelvault-setup`) |
 | `generation_forbidden` (403) | A publishable key was used; generation needs a **secret** key |
 | `prompt_rejected` (422) | Prompts that clearly ask for adult content are refused, and the model's own safety filter can refuse too; reword |

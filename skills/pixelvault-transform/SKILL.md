@@ -117,7 +117,7 @@ pixelvault presets set blog-hero "w=1600&fmt=auto&q=85"
 
 ## Custom named presets & strict mode (CLI 0.29.0+)
 
-Define reusable project-scoped presets (`5` on Free, `25` on Starter, `100` on Pro)
+Define reusable project-scoped presets (`5` on Free, `10` on Personal, `25` on Studio)
 and optionally enable `strict_transforms` (all plans) to reject arbitrary ad-hoc
 transform query params on public URLs with `403`:
 

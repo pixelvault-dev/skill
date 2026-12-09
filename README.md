@@ -48,7 +48,7 @@ podcast", "make captions for this audio", or any task needing hosted media.
 
 | Skill | Description |
 |-------|-------------|
-| `/pixelvault-upload <file-or-url>` | Upload images or video, or host/transcribe MP3/WAV/M4A/OGG audio; save an AI output link (Replicate, fal, OpenAI, Runway) before it expires, any file type (`pixelvault-cli` 0.31.0+); get public/signed CDN URLs; manage lifecycle; switch an image or PDF between public and private; create password-protected share links (Starter/Pro); or run video optimization/enrichment |
+| `/pixelvault-upload <file-or-url>` | Upload images or video, or host/transcribe MP3/WAV/M4A/OGG audio; save an AI output link (Replicate, fal, OpenAI, Runway) before it expires, any file type (`pixelvault-cli` 0.31.0+); get public/signed CDN URLs; manage lifecycle; switch an image or PDF between public and private; create password-protected share links (3 active on Free, unlimited on Personal/Studio); or run video optimization/enrichment |
 | `/pixelvault-host-image` | Zero-install: host a file or URL with one `curl`, no signup (keyless, 30-day links; get a key with an emailed code for links with no fixed expiry). Published on ClawHub for OpenClaw |
 | `/pixelvault-setup` | Install the CLI and get an API key with an emailed code (`pixelvault login --email`, creates the account if needed; needs `pixelvault-cli` 0.30.0+) |
 | `/pixelvault-list` | List recently uploaded images, search them by AI description or tag, and describe an already-uploaded image (alt text, OCR, tags; needs `pixelvault-cli` 0.13.0+ for tags/describe) |
@@ -59,7 +59,7 @@ podcast", "make captions for this audio", or any task needing hosted media.
 | `/pixelvault-email-images` | Host the local images in an email template (Resend, react-email) and rewrite them to permanent CDN URLs |
 | `/pixelvault-migrate-website <url>` | Move a website's images to PixelVault: scan a page or site, import only the images the user selects (after they confirm rights), then replace the exact old URLs in the repo from the migration mapping (needs `pixelvault-cli` 0.37.0+) |
 | `/pixelvault-desktop` | Get a local screenshot/clipboard image into a remote/cloud agent as a URL (via the PixelVault desktop app) |
-| `/pixelvault-account` | Check quota/usage before bulk uploads; see how often your files were viewed and where; list, create, rotate, and revoke API keys; create and update publishable browser keys; start a plan upgrade or open the billing portal (needs `pixelvault-cli` 0.6.0+, 0.7.0+ for upgrade/billing, 0.35.0+ for views, 0.36.0+ for publishable keys) |
+| `/pixelvault-account` | Check quota/usage before bulk uploads; see how often your files were viewed and where; list, create, rotate, and revoke API keys; create and update publishable browser keys; start a Personal or Studio upgrade or open the billing portal (needs `pixelvault-cli` 0.6.0+, 0.7.0+ for billing, 0.35.0+ for views, 0.36.0+ for publishable keys, 0.38.0+ for upgrade) |
 
 ## Quick Start
 
@@ -97,8 +97,8 @@ When you or an agent uploads media:
 ## Requirements
 
 - Node.js 20+
-- A PixelVault account. Free tier: **200 MB storage, 500 uploads/month, 1 GB bandwidth, 5 MB per image, and 25 MB per MP4 video**. No credit card or trial expiry.
-- Audio originals have an approved global maximum of **25,000,000 bytes**. This is a byte ceiling, not a plan allowance or reserved capacity.
+- A PixelVault account. Free tier: **200 MB storage, 500 uploads/month, 1 GB bandwidth, 5 MB per image, and 25 MB per MP4 video or audio file**. No credit card or trial expiry. Paid plans: **Personal** ($5/month: 5 GB, 5,000 uploads/month, 25 GB bandwidth) and **Studio** ($15/month: 25 GB, 25,000 uploads/month, 100 GB bandwidth, custom domain, webhooks, full AI allowances). Both raise the per-file limits to 10 MB per image and 100 MB per video or audio file; no plan accepts larger video or audio.
+- Audio enrichment (transcription) sources are limited to **25,000,000 bytes** on every plan.
 - Audio enrichment accepts up to **10 minutes** and shares the existing media-enrichment allowance with video.
 
 ## Examples
