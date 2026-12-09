@@ -141,7 +141,7 @@ signed for 1 hour (`data.signed_expires`); get a fresh one with
 - A file loses its folder on a private → public round trip.
 - Same visibility as now: `200`, nothing changes.
 
-## Password-protected share links (Starter and Pro, key required)
+## Password-protected share links (key required)
 
 A share link sends one **private** image or MP4 video to a person: they open
 `https://pixelvault.dev/s/shr_…`, type the password, and see it. Public files,
@@ -159,7 +159,8 @@ jq -n '{asset_id: "img_xyz", password: env.SHARE_PASSWORD, expires_in: 604800}' 
 
 The link is `data.url` (`https://pixelvault.dev/s/shr_…`). `password` is 8–128
 characters, used as sent; `expires_in` is 3600 to 7776000 seconds (1 hour to 90
-days), default 7 days.
+days), default 7 days. Free allows 3 active links of up to 7 days; Personal and
+Studio allow unlimited links of up to 90 days.
 
 ```bash
 # List links, newest first (status: active, expired, revoked); ?asset_id= filters
@@ -193,12 +194,12 @@ API key**. On a keyless link they are ignored and the original is served.
 
 ## Limits and errors
 
-- Formats: JPEG, PNG, GIF, WebP, AVIF, SVG. Max 5 MB per image on the free plan and for keyless uploads, 10 MB on Starter, 15 MB on Pro.
+- Formats: JPEG, PNG, GIF, WebP, AVIF, SVG. Max 5 MB per image on the free plan and for keyless uploads, 10 MB on Personal and Studio.
 - `413` file over your plan's cap, `400` with `invalid_file` not a supported image, `429` slow down and retry later.
 - `401` the key is wrong. Unset it to fall back to a keyless upload.
 - `401 invalid_delete_token` deleting a keyless upload with a missing or wrong token (or an API key); `404 image_not_found` it is already deleted or expired.
 - Visibility changes: `400 visibility_change_unsupported` (videos and audio keep their visibility), `409 visibility_change_collection` (file is in a collection), `409 visibility_change_conflict` (file changed meanwhile; retry), `403 visibility_change_blocked` (taken down; do not retry), `402 private_limit_reached` (Free plan's 100 private files).
-- Share links: `402 share_links_require_paid_plan` (Free plan), `409 share_asset_not_private` (make it private first, with the user's consent), `400 share_asset_unsupported` (audio or PDF).
+- Share links: `402 share_link_limit_reached` (Free's 3 active links in use: revoke one), `402 share_link_expiry_requires_paid_plan` (over 7 days on Free), `409 share_asset_not_private` (make it private first, with the user's consent), `400 share_asset_unsupported` (audio or PDF).
 
 ## Rules
 

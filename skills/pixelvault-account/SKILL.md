@@ -3,7 +3,7 @@ name: pixelvault-account
 description: Check PixelVault quota/usage and how often hosted files were viewed, manage API keys, publishable browser keys, custom domains, and signed media lifecycle webhooks, and start an upgrade or open the billing portal. Use before a bulk upload ("do I have room for 200 images?", "how much storage is left?", "what plan am I on?"), when the user asks "how many views did my images get?", "where is my screenshot being viewed?", "which of my images are most viewed?", "list my API keys", "rotate my PixelVault key", "revoke a key", "create a publishable key for the paste widget", "allow another domain to upload", "use my own media domain", "configure a branded URL", "create a webhook", "notify me when media changes or an asynchronous job finishes", "show webhook failures", "upgrade my PixelVault plan", "change or cancel my subscription", or after a quota/limit error on upload.
 args:
   - name: action
-    description: What to do - usage, views [--days 7|30|90] [--file <id>], keys, keys publishable list/create/update/delete, domains list/add/refresh/delete, webhooks list/create/update/delete/deliveries/rotate-secret, upgrade <starter|pro>, or billing
+    description: What to do - usage, views [--days 7|30|90] [--file <id>], keys, keys publishable list/create/update/delete, domains list/add/refresh/delete, webhooks list/create/update/delete/deliveries/rotate-secret, upgrade <personal|studio> [--billing monthly|pass_month|pass_year], or billing
     required: false
 ---
 
@@ -13,9 +13,29 @@ Check quota, usage and views, manage API keys (secret and publishable), custom d
 
 ## Prerequisites
 
-Requires `pixelvault-cli` **0.26.0 or newer** for custom domains and branded URL output, **0.6.0 or newer** for `usage` and `keys`, **0.7.0 or newer** for `upgrade` and `billing`, **0.21.0 or newer** for basic `webhooks`, **0.22.0 or newer** for all lifecycle event names, **0.35.0 or newer** for `views`, and **0.36.0 or newer** for `keys publishable` (`pixelvault --help` should list them). Update with `npm install -g pixelvault-cli@latest`. If the CLI is missing or unconfigured, tell the user to run `/pixelvault-setup`.
+Requires `pixelvault-cli` **0.26.0 or newer** for custom domains and branded URL output, **0.6.0 or newer** for `usage` and `keys`, **0.38.0 or newer** for `upgrade` (the `personal` and `studio` plans) and **0.7.0 or newer** for `billing`, **0.21.0 or newer** for basic `webhooks`, **0.22.0 or newer** for all lifecycle event names, **0.35.0 or newer** for `views`, and **0.36.0 or newer** for `keys publishable` (`pixelvault --help` should list them). Update with `npm install -g pixelvault-cli@latest`. If the CLI is missing or unconfigured, tell the user to run `/pixelvault-setup`.
 
-These endpoints need a **secret** key (`pv_live_...`). Publishable keys get a 403. `upgrade`, `billing`, and custom-domain provisioning need a **live** key: `pv_test_...` keys are refused too. Custom domains and webhooks require Starter or Pro.
+These endpoints need a **secret** key (`pv_live_...`). Publishable keys get a 403. `upgrade`, `billing`, and custom-domain provisioning need a **live** key: `pv_test_...` keys are refused too. Custom domains and webhooks require Studio.
+
+## Plans
+
+| | Free | Personal ($5/mo) | Studio ($15/mo) |
+|---|---|---|---|
+| Storage | 200 MB | 5 GB | 25 GB |
+| Uploads / month | 500 | 5,000 | 25,000 |
+| Bandwidth / month | 1 GB (keeps serving 7 days past it, up to 3 GB, then pauses) | 25 GB, delivery pauses at the limit | 100 GB, never pauses (Peak Overage Protection) |
+| Projects / custom domains / webhooks | 1 / 0 / 0 | 1 / 0 / 0 | 3 / 1 / 3 |
+| AI generation / edit credits | 10 / 5, default models only | 10 / 5, default models only | 300 / 100, all models |
+| AI descriptions | 20 in total | 20 in total | 1,000 / month |
+| Transforms / month, presets | 1,000, 5 | 1,000, 10 | 5,000 (per account), 25 |
+| Max image / video or audio | 5 MB / 25 MB | 10 MB / 100 MB | 10 MB / 100 MB |
+
+Both paid plans are also sold as one-time passes that never auto-renew: Personal $6 for 30 days or $48 for a year, Studio $16 or $144. No plan accepts video or audio over 100 MB, so an upgrade does not help with a larger file: compress or trim it. No plan charges overage fees.
+
+Which plan fixes what:
+
+- **Personal** is the cheapest fix for storage, uploads, bandwidth, private assets, share links, 90-day views and file size (10 MB images, 100 MB video/audio). It suits one personal site, blog or side project.
+- **Studio** is the only plan that lifts custom domains, webhooks, extra projects, the AI allowances (credits, models, descriptions, optimization/enrichment minutes) and the transform allowance, and its bandwidth never pauses. It suits client or business work.
 
 ## Check usage (do this before bulk uploads)
 
@@ -32,7 +52,7 @@ Before uploading N files, compare `remaining.uploads` and `remaining.storage_byt
 
 ```bash
 pixelvault views                      # last 30 days: total, sites, countries, most viewed files
-pixelvault views --days 7             # 7, 30 or 90 (90 needs Starter or Pro)
+pixelvault views --days 7             # 7, 30 or 90 (90 needs Personal or Studio)
 pixelvault views --file img_abc123    # one file
 pixelvault views --json               # the API `data` object, with the daily series
 ```
@@ -98,7 +118,7 @@ pixelvault keys publishable delete <id>
 
 ## Manage custom domains
 
-Custom domains attach to the **active project**. The plan limit is account-wide: Starter includes 1 and Pro includes 3.
+Custom domains attach to the **active project**. They are a Studio feature: one per account (Free and Personal have none).
 
 ```bash
 pixelvault domains list
@@ -137,7 +157,7 @@ pixelvault webhooks rotate-secret <id>        # stdout is the replacement secret
 pixelvault webhooks delete <id>
 ```
 
-- Starter supports 3 endpoints; Pro supports 10; Free returns `webhooks_require_paid_plan`.
+- Studio supports 3 endpoints; Free and Personal return `webhooks_require_paid_plan`.
 - Supported events: `media.created`, `media.deleted`, `image.description.completed`, `image.description.failed`, `export.completed`, `export.failed`, `video.optimization.completed`, `video.optimization.failed`, `video.enrichment.completed`, and `video.enrichment.failed`.
   - Video enrichment terminal events carry stable event, asset, and job identifiers. Delivery retries keep the same event ID; retrying a failed enrichment job creates a new job and event ID.
   - Generation and editing are synchronous, so failures are returned by those API calls and do not emit redundant failure webhooks.
@@ -150,15 +170,16 @@ pixelvault webhooks delete <id>
 ## Upgrade the plan
 
 ```bash
-pixelvault upgrade starter     # or: pro
+pixelvault upgrade personal                       # or: studio
+pixelvault upgrade studio --billing pass_year     # one-time pass: pass_month (30 days) or pass_year (365 days)
 ```
 
-Prints a Stripe Checkout URL on stdout (`--json` prints `{ "url": ... }`) and a hint on stderr. **Nothing is charged by the command: a person must open the URL and pay.** Do not try to complete payment yourself.
+Prints a Stripe Checkout URL on stdout (`--json` prints `{ "url": ... }`) and a hint on stderr. **Nothing is charged by the command: a person must open the URL and pay.** Do not try to complete payment yourself. `--billing` defaults to `monthly` (a subscription); passes never auto-renew.
 
-- Offer an upgrade only when the user asks, or when `usage` / a quota error shows they are out of room and they want to continue. Name the plan and what it unlocks, and let the user choose.
+- Offer an upgrade only when the user asks, or when `usage` / a quota error shows they are out of room and they want to continue. Name the plan and what it unlocks (see [Plans](#plans)): Personal for room (storage, uploads, bandwidth, file size), Studio for what only it lifts (custom domains, webhooks, projects, AI, transforms). Let the user choose.
 - Give the URL **only to the user** (the account owner). Do not paste it into issues, PRs, commit messages, logs, or shared channels.
 - The plan changes only after Stripe confirms payment. After the user says they paid, run `pixelvault usage` and check `plan`; do not assume success.
-- The account needs a verified email, and checkout is refused if a subscription already exists (use `billing` instead).
+- The account needs a verified email. Checkout is refused if a monthly subscription already exists (use `billing` instead); an active pass holder can extend the same plan, move up to Studio, or switch to monthly.
 
 ## Manage billing (change plan, payment details, cancel)
 
@@ -180,19 +201,20 @@ Prints a Stripe billing-portal URL (`--json` for `{ "url": ... }`). The user ope
 | Origin with a path, or plain `http` on a public host | `validation_error` (400): use a bare origin like `https://app.example.com` |
 | Publishable key used to manage keys | `publishable_key_management_forbidden` (403): use a secret key |
 | Publishable key used elsewhere | 403: use a secret key |
-| `views --days 90` on Free | `views_history_requires_paid_plan` (402): use 7 or 30 days, or explain Starter/Pro; upgrade only with user approval |
+| `views --days 90` on Free | `views_history_requires_paid_plan` (402): use 7 or 30 days, or explain that Personal and Studio keep 90 days; upgrade only with user approval |
 | View counts can't be read | `views_unavailable` (503): retry in a few minutes |
-| Webhooks on Free | `webhooks_require_paid_plan` (402): explain Starter/Pro availability; upgrade only with user approval |
-| Custom domains on Free | `custom_domains_require_paid_plan` (402): explain Starter/Pro availability; upgrade only with user approval |
-| Starter 1 / Pro 3 domains used | `custom_domain_limit_reached` (409): delete one or upgrade |
+| Webhooks on Free or Personal | `webhooks_require_paid_plan` (402): explain that webhooks are a Studio feature (3 endpoints); upgrade only with user approval |
+| Custom domains on Free or Personal | `custom_domains_require_studio_plan` (402): explain that custom domains are a Studio feature (1 per account); upgrade only with user approval |
+| Studio's 1 domain used | `custom_domain_limit_reached` (409): delete the existing domain first |
 | Hostname already attached | `custom_domain_exists` / `custom_domain_conflict` (409): inspect the existing domain or Cloudflare ownership |
 | Email not verified | `email_verification_required` (403): verify before provisioning |
 | Provisioning unavailable | `custom_domains_unavailable` / `custom_domain_provisioning_failed`: do not invent DNS records; retry later |
-| Starter 3 / Pro 10 endpoints used | `webhook_limit_reached` (409): delete an endpoint or upgrade |
+| Studio's 3 endpoints used | `webhook_limit_reached` (409): delete an endpoint first |
 | Duplicate endpoint URL | `webhook_url_exists` (409): update the existing webhook |
 | `upgrade` / `billing` with a test key | `test_key_forbidden` (403): use a live `pv_live_...` key |
 | `upgrade` before verifying email | `email_not_verified` (403): verify the email first |
-| `upgrade` with an active subscription | `already_subscribed` (409): use `pixelvault billing` |
+| `upgrade` with an active monthly subscription | `already_subscribed` (409): use `pixelvault billing` |
+| `upgrade` with a plan other than `personal` / `studio` (CLIs before 0.38.0 offer retired plans) | `invalid_plan` (400): update the CLI and use `personal` or `studio` |
 | `billing` with no billing history | `no_subscription` (404): use `pixelvault upgrade` first |
 | More than 10 billing requests per hour | `rate_limit_exceeded` (429): wait for `Retry-After` seconds |
 | Paid plans switched off | `billing_unavailable` (503): try again later |
@@ -227,7 +249,7 @@ curl -s -X POST -H "Authorization: Bearer $PIXELVAULT_API_KEY" -H "Content-Type:
 curl -s -H "Authorization: Bearer $PIXELVAULT_API_KEY" \
   https://api.pixelvault.dev/v1/webhooks/<id>/deliveries
 curl -s -X POST -H "Authorization: Bearer $PIXELVAULT_API_KEY" -H "Content-Type: application/json" \
-  -d '{"plan":"starter"}' https://api.pixelvault.dev/v1/billing/checkout   # -> { "url": ... }
+  -d '{"plan":"personal","billing":"monthly"}' https://api.pixelvault.dev/v1/billing/checkout   # plan personal|studio, billing monthly|pass_month|pass_year -> { "url": ... }
 curl -s -X POST -H "Authorization: Bearer $PIXELVAULT_API_KEY" https://api.pixelvault.dev/v1/billing/portal   # -> { "url": ... }
 ```
 

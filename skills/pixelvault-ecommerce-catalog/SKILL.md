@@ -22,7 +22,7 @@ parameters it doesn't support and serves the original instead of an error.
 - The `pixelvault` CLI installed and configured (`/pixelvault-setup`) with an API key.
   Cut-outs, effects and watermarks work only on images in a **keyed project**, not on
   anonymous (keyless) uploads.
-- Check room first with `/pixelvault-account`: free is 200 MB, Starter 5 GB, Pro 25 GB.
+- Check room first with `/pixelvault-account`: Free is 200 MB, Personal 5 GB, Studio 25 GB.
   Estimate `products x images x average size` before a bulk run.
 
 ## Steps
@@ -103,7 +103,7 @@ parameters it doesn't support and serves the original instead of an error.
 - **URL import needs a direct URL.** Redirects are refused (`ssrf_blocked`: "provide a direct
   download URL"), and some hosts block server-side fetchers with a `403`. For those, download
   the file and upload it with the CLI instead.
-- **Per-file size limit:** 5 MB per image on the free plan, 10 MB on Starter, 15 MB on Pro. Downscale larger masters first.
+- **Per-file size limit:** 5 MB per image on the free plan, 10 MB on Personal and Studio. Downscale larger masters first.
 
 ## Error handling
 
@@ -112,7 +112,7 @@ parameters it doesn't support and serves the original instead of an error.
 | `ssrf_blocked` / "redirected" | The URL redirects. Resolve it to the final direct URL, or download and upload the file. |
 | `fetch_failed` (status 403/404) | The host blocks fetchers or the link is dead. Download it yourself and upload the file. |
 | `invalid_folder` | Remove `/` and other symbols from the folder name. |
-| `413 Payload Too Large` | File is over your plan's cap (5 / 10 / 15 MB). Downscale it. |
+| `413 Payload Too Large` | File is over your plan's cap (5 MB Free, 10 MB Personal/Studio). Downscale it. |
 | `402` / quota messages | Plan limit reached. Run `/pixelvault-account` and tell the user. |
 | Variant equals the original | A param was ignored. Recheck names and values against `/pixelvault-transform`. |
 

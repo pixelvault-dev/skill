@@ -58,7 +58,7 @@ pixelvault describe img_abc123 --wait --json  # { id, description } with caption
 
    It is idempotent: an image that is already described (or in progress) returns its
    state and uses none of the allowance, so don't loop over it. It spends the plan's
-   description allowance (Free 20 in total, Starter 1,000/mo, Pro 10,000/mo), needs a
+   description allowance (Free and Personal 20 in total, Studio 1,000/mo), needs a
    **secret** key and a verified email, and exits with an error saying why when it
    can't start (`quota`, `unsupported_type`, `too_large`, ...). Don't retry on those.
    Only JPEG/PNG/WebP/GIF up to 4 MB are described.
