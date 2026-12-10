@@ -104,6 +104,7 @@ parameters it doesn't support and serves the original instead of an error.
   download URL"), and some hosts block server-side fetchers with a `403`. For those, download
   the file and upload it with the CLI instead.
 - **Per-file size limit:** 5 MB per image on the free plan, 10 MB on Personal and Studio. Downscale larger masters first.
+- **Transform budget:** each distinct size/effect variant counts once a month against the account's unique transforms (Free 1,000, Personal 2,500, Studio 5,000; format/quality changes don't count). A large catalog × several variants can exceed it: check `transforms_used` and `limits.transforms_per_month` with `/pixelvault-account` first, and prefer a few shared presets over many one-off sizes.
 
 ## Error handling
 

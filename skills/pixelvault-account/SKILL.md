@@ -27,15 +27,26 @@ These endpoints need a **secret** key (`pv_live_...`). Publishable keys get a 40
 | Projects / custom domains / webhooks | 1 / 0 / 0 | 1 / 0 / 0 | 3 / 1 / 3 |
 | AI generation / edit credits | 10 / 5, default models only | 10 / 5, default models only | 300 / 100, all models |
 | AI descriptions | 20 in total | 20 in total | 1,000 / month |
-| Transforms / month, presets | 1,000, 5 | 1,000, 10 | 5,000 (per account), 25 |
+| Transforms / month, presets | 1,000, 5 | 2,500, 10 | 5,000, 25 |
+| Video optimization / media enrichment per month | 2 min / 2 min | 10 min / 2 min | 30 min / 30 min |
 | Max image / video or audio | 5 MB / 25 MB | 10 MB / 100 MB | 10 MB / 100 MB |
 
-Both paid plans are also sold as one-time passes that never auto-renew: Personal $6 for 30 days or $48 for a year, Studio $16 or $144. No plan accepts video or audio over 100 MB, so an upgrade does not help with a larger file: compress or trim it. No plan charges overage fees.
+Both paid plans are also sold as one-time passes that never auto-renew: Personal $6 for 30 days or $48 for a year, Studio $16 or $144. No plan accepts video or audio over 100 MB, so an upgrade does not help with a larger file: compress or trim it. No plan charges overage fees. Transforms are counted per account (shared by its projects): a unique transform is a distinct size/effect variant in the month; format and quality changes don't count separately. Video optimization covers social-ready copies, MOV/WebM/GIF→MP4 conversion and each new video poster frame (1 second).
 
 Which plan fixes what:
 
-- **Personal** is the cheapest fix for storage, uploads, bandwidth, private assets, share links, 90-day views and file size (10 MB images, 100 MB video/audio). It suits one personal site, blog or side project.
-- **Studio** is the only plan that lifts custom domains, webhooks, extra projects, the AI allowances (credits, models, descriptions, optimization/enrichment minutes) and the transform allowance, and its bandwidth never pauses. It suits client or business work.
+- **Personal** is the cheapest fix for storage, uploads, bandwidth, private assets, share links, 90-day views and file size (10 MB images, 100 MB video/audio), and raises transforms (2,500) and video optimization (10 min). It suits one personal site, blog or side project.
+- **Studio** is the only plan that lifts custom domains, webhooks, extra projects, the AI allowances (credits, models, descriptions, enrichment minutes), and has the most transforms (5,000) and video optimization (30 min); its bandwidth never pauses. It suits client or business work.
+
+### Compare plans from the API
+
+The table can go stale; for current numbers read the public plan catalog instead of scraping the pricing page. It needs no API key and is cached for an hour:
+
+```bash
+curl -s https://api.pixelvault.dev/v1/plans | jq '.data.plans[] | {id, price, limits, allowances}'
+```
+
+`data.plans` lists Free, Personal and Studio in that order, each with `price` (USD per month), `pricing` (`monthly`, `pass_month`, `pass_year`; the `billing` values checkout accepts), `limits` (null means unlimited; includes `transforms_per_month`), `allowances` (`generation_credits`, `edit_credits`, `image_descriptions`, `video_optimization_seconds`, `media_enrichment_seconds`, each `{amount, period}`) and `features`. `data.topup_packs` lists only credit packs currently on sale (often empty). Over MCP, the API-key endpoint (`/mcp`) has a `list_plans` tool with the same data; the OAuth endpoint (`/mcp/oauth`) doesn't. For the caller's own plan and what is left of it, use `usage`.
 
 ## Check usage (do this before bulk uploads)
 
@@ -44,9 +55,15 @@ pixelvault usage          # plan, period, used / limit / remaining
 pixelvault usage --json   # the API `data` object
 ```
 
-Reports storage and uploads against plan limits; generation/edit credits and video optimization/enrichment seconds; and the UTC reset. `bandwidth` always includes the real limit, `unit: "bytes"`, accounting period, and reset. The CDN counter is approximate and is not reliably readable by the API, so it currently returns `status: "unavailable"` with `used`, `remaining`, and `measured_at` set to `null`. Null means unknown, never zero. The contract distinguishes numeric zero (`available`), no limit (`unlimited`), and stale accounting (`freshness: "delayed"`).
+Reports storage and uploads against plan limits; transforms; generation/edit credits and video optimization/enrichment seconds; and the UTC reset. `bandwidth` always includes the real limit, `unit: "bytes"`, accounting period, and reset. The CDN counter is approximate and is not reliably readable by the API, so it currently returns `status: "unavailable"` with `used`, `remaining`, and `measured_at` set to `null`. Null means unknown, never zero. The contract distinguishes numeric zero (`available`), no limit (`unlimited`), and stale accounting (`freshness: "delayed"`).
 
-Before uploading N files, compare `remaining.uploads` and `remaining.storage_bytes` to what you are about to send. Check the relevant credit/seconds object before paid processing. A usage check does not reserve capacity or guarantee that a later CDN link will serve.
+Transforms in `--json` (`data.usage`; the budget is `data.limits.transforms_per_month`):
+
+- `transforms_used`: unique transforms this month, or `null` before the first hourly snapshot (unknown, not zero).
+- `transforms_updated_at`: when that count was taken (ISO time, refreshed hourly; `null` with it), so it can lag up to an hour.
+- `transforms_capped`: `true` when new transforms are paused for the rest of the month (the allowance is reached, or an account-wide cost fuse on free projects, so it can be `true` below the limit); originals are served meanwhile. Report it as "new image sizes/effects are paused until the 1st; originals still serve", and offer an upgrade (with the user's approval) or waiting for the reset.
+
+Before uploading N files, compare `remaining.uploads` and `remaining.storage_bytes` to what you are about to send. Before minting many new variant URLs, compare `transforms_used` to `limits.transforms_per_month`. Check the relevant credit/seconds object before paid processing (`video_optimization` also pays 1 second per new video poster). A usage check does not reserve capacity or guarantee that a later CDN link will serve.
 
 ## Check views
 
@@ -176,7 +193,7 @@ pixelvault upgrade studio --billing pass_year     # one-time pass: pass_month (3
 
 Prints a Stripe Checkout URL on stdout (`--json` prints `{ "url": ... }`) and a hint on stderr. **Nothing is charged by the command: a person must open the URL and pay.** Do not try to complete payment yourself. `--billing` defaults to `monthly` (a subscription); passes never auto-renew.
 
-- Offer an upgrade only when the user asks, or when `usage` / a quota error shows they are out of room and they want to continue. Name the plan and what it unlocks (see [Plans](#plans)): Personal for room (storage, uploads, bandwidth, file size), Studio for what only it lifts (custom domains, webhooks, projects, AI, transforms). Let the user choose.
+- Offer an upgrade only when the user asks, or when `usage` / a quota error shows they are out of room and they want to continue. Name the plan and what it unlocks (see [Plans](#plans), or `GET /v1/plans` for current numbers): Personal for room (storage, uploads, bandwidth, file size) and more transforms/video optimization, Studio for what only it lifts (custom domains, webhooks, projects, AI) and the most transforms/video optimization. Let the user choose.
 - Give the URL **only to the user** (the account owner). Do not paste it into issues, PRs, commit messages, logs, or shared channels.
 - The plan changes only after Stripe confirms payment. After the user says they paid, run `pixelvault usage` and check `plan`; do not assume success.
 - The account needs a verified email. Checkout is refused if a monthly subscription already exists (use `billing` instead); an active pass holder can extend the same plan, move up to Studio, or switch to monthly.
@@ -225,6 +242,7 @@ Prints a Stripe billing-portal URL (`--json` for `{ "url": ... }`). The user ope
 All at `https://api.pixelvault.dev` with `Authorization: Bearer $PIXELVAULT_API_KEY`:
 
 ```bash
+curl -s https://api.pixelvault.dev/v1/plans   # public plan catalog, no key
 curl -s -H "Authorization: Bearer $PIXELVAULT_API_KEY" https://api.pixelvault.dev/v1/usage
 curl -s -H "Authorization: Bearer $PIXELVAULT_API_KEY" "https://api.pixelvault.dev/v1/images/views?days=30"
 curl -s -H "Authorization: Bearer $PIXELVAULT_API_KEY" https://api.pixelvault.dev/v1/keys
