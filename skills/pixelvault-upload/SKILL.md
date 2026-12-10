@@ -181,8 +181,8 @@ pixelvault upload shot.png --describe --wait --json
 | `optimization_duration_too_long` | Social-ready optimization supports clips up to 60 seconds; report the limit and keep the original URL |
 | `optimization_source_too_large` | Social-ready optimization supports source MP4s up to 100 MB; keep the original URL |
 | `optimization_limit_reached` | Monthly video-optimization output used (social-ready copies, MOV/WebM/GIF conversions and new poster frames share it): Free 2 min, Personal 10 min, Studio 30 min; the error carries `used_seconds` and `limit_seconds`. Report the reset (1st of the month, UTC) or upgrade choice. For a MOV/WebM nothing was stored: convert locally and upload the MP4 |
-| Video uploaded but `poster.status: "skipped"` | Not a failure: the MP4 is hosted, but the allowance was used up so no poster frame was made (`poster.error.code` is `optimization_limit_reached`, with `used_seconds`/`limit_seconds`). Return the video URL and say it has no poster until the allowance resets; don't retry the upload |
-| `POST /v1/videos/:id/poster` → 402 `optimization_limit_reached` | Same allowance is used up; the poster can be added after the reset or an upgrade. Don't retry in a loop |
+| Video uploaded but `poster.status: "skipped"` | Not a failure: the MP4 is hosted, but the allowance was used up so no poster frame was made (`poster.error.code` is `optimization_limit_reached`, with `used_seconds`/`limit_seconds`). Return the video URL and say it has no poster until the allowance resets; don't retry the upload. Add the poster later with `pixelvault generate-poster <id>` (CLI 0.40.0+) or the MCP tool `generate_video_poster` (API-key `/mcp` endpoint) |
+| `pixelvault generate-poster` / `POST /v1/videos/:id/poster` / MCP `generate_video_poster` → 402 `optimization_limit_reached` | Same allowance is used up; the poster can be added after the reset or an upgrade. Don't retry in a loop |
 | `enrichment_duration_too_short` / `enrichment_duration_too_long` | Video accepts 1 second through 10 minutes; audio accepts up to 10 minutes. Keep and report the hosted original |
 | `enrichment_source_too_large` / audio size error | Video accepts up to 100 MB; audio accepts up to 25,000,000 bytes. Keep and report the hosted original |
 | `enrichment_limit_reached` | Audio and video share the media-enrichment allowance. Report usage/reset information; do not retry in a loop |
@@ -374,8 +374,11 @@ MOV/WebM uploads and `--normalize` require 0.34.0+:
   succeeds without a poster: the response has `poster: {status: "skipped", error:
   {code: "optimization_limit_reached", message, used_seconds, limit_seconds}}`. Report
   the video URL plus "no poster: monthly video-optimization allowance used up, resets
-  on the 1st"; don't retry. `POST /v1/videos/:id/poster` adds the poster later (402
-  `optimization_limit_reached` while the allowance is still used up).
+  on the 1st"; don't retry. Add the poster later with `pixelvault generate-poster <id>`
+  (CLI 0.40.0+; `--json` for the video object), the MCP tool `generate_video_poster`
+  on the API-key `/mcp` endpoint, or `POST /v1/videos/:id/poster`. A video that
+  already has a poster gets it back at no cost; a new one fails with 402
+  `optimization_limit_reached` while the allowance is still used up.
 - Upload limits: Free 25 MB, Personal and Studio 100 MB. No plan accepts larger
   video, by upload or by URL import: compress or trim it first.
 - The CLI streams local videos.
