@@ -13,7 +13,7 @@ Check quota, usage and views, manage API keys (secret and publishable), custom d
 
 ## Prerequisites
 
-Requires `pixelvault-cli` **0.26.0 or newer** for custom domains and branded URL output, **0.6.0 or newer** for `usage` and `keys`, **0.38.0 or newer** for `upgrade` (the `personal` and `studio` plans) and **0.7.0 or newer** for `billing`, **0.21.0 or newer** for basic `webhooks`, **0.22.0 or newer** for all lifecycle event names, **0.35.0 or newer** for `views`, and **0.36.0 or newer** for `keys publishable` (`pixelvault --help` should list them). Update with `npm install -g pixelvault-cli@latest`. If the CLI is missing or unconfigured, tell the user to run `/pixelvault-setup`.
+Requires `pixelvault-cli` **0.26.0 or newer** for custom domains and branded URL output, **0.6.0 or newer** for `usage` and `keys`, **0.38.0 or newer** for `upgrade` (the `personal` and `studio` plans) and **0.7.0 or newer** for `billing`, **0.21.0 or newer** for basic `webhooks`, **0.22.0 or newer** for all lifecycle event names, **0.35.0 or newer** for `views`, **0.36.0 or newer** for `keys publishable`, and **0.39.0 or newer** for `plans` and the transforms line in `usage` (`pixelvault --help` should list them). Update with `npm install -g pixelvault-cli@latest`. If the CLI is missing or unconfigured, tell the user to run `/pixelvault-setup`.
 
 These endpoints need a **secret** key (`pv_live_...`). Publishable keys get a 403. `upgrade`, `billing`, and custom-domain provisioning need a **live** key: `pv_test_...` keys are refused too. Custom domains and webhooks require Studio.
 
@@ -41,6 +41,13 @@ Which plan fixes what:
 ### Compare plans from the API
 
 The table can go stale; for current numbers read the public plan catalog instead of scraping the pricing page. It needs no API key and is cached for an hour:
+
+```bash
+pixelvault plans          # one block per plan: prices and passes, limits, monthly allowances
+pixelvault plans --json   # the API `data` object (`plans`, `topup_packs`)
+```
+
+Without the CLI, call the endpoint directly:
 
 ```bash
 curl -s https://api.pixelvault.dev/v1/plans | jq '.data.plans[] | {id, price, limits, allowances}'
