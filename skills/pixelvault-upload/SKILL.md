@@ -1,6 +1,6 @@
 ---
 name: pixelvault-upload
-description: Upload image files, PDFs, MP4 videos, MP3/WAV/M4A/OGG audio, or public media URLs to PixelVault and get public or signed CDN URLs back; save an AI model's output link (Replicate, fal, OpenAI, Runway, Gemini) at a permanent URL before it expires, whatever the file type; optionally create a social-ready video copy, enrich video with transcripts/storyboards, or transcribe audio with resumable text/WebVTT/JSON artifacts. Also switches an uploaded image or PDF between public and private, and creates password-protected share links to private media. Use when the user says "upload this image", "host this PDF", "host this video", "host this audio", "save this Replicate output", "keep this generated video", "this link will expire", "transcribe this audio", "transcribe this podcast", "create podcast captions", "transcribe this video", "make a storyboard", "enrich this MP4", "resume this media job", "make this video social-ready", "host this privately", "make this image private", "make this public", "share this with a password", "password-protect this link", "screenshot this and host it", or when a media artifact needs a shareable link.
+description: Upload image files, PDFs, MP4 videos, MP3/WAV/M4A/OGG audio, or public media URLs to PixelVault and get public or signed CDN URLs back; save an AI model's output link (Replicate, fal, OpenAI, Runway, Gemini) at a permanent URL before it expires, whatever the file type; optionally create a social-ready video copy, enrich video with transcripts/storyboards, or transcribe audio with resumable text/WebVTT/JSON artifacts. Also switches an uploaded image or PDF between public and private, creates password-protected share links to private media, and makes printable QR codes for hosted files. Use when the user says "upload this image", "host this PDF", "host this video", "host this audio", "save this Replicate output", "keep this generated video", "this link will expire", "transcribe this audio", "transcribe this podcast", "create podcast captions", "transcribe this video", "make a storyboard", "enrich this MP4", "resume this media job", "make this video social-ready", "host this privately", "make this image private", "make this public", "share this with a password", "password-protect this link", "make a QR code for this menu/flyer/video", "screenshot this and host it", or when a media artifact needs a shareable link.
 args:
   - name: files
     description: Image, PDF, MP4, MP3, WAV, M4A, or OGG path(s), public media URL(s), or a glob pattern
@@ -27,7 +27,8 @@ audio-transcription, and branded custom-domain workflows below. `enrich-video` f
 shipped in 0.23.0; audio hosting in 0.24.0; audio transcription in 0.25.0; custom
 domains and `--branded` in 0.26.0. `visibility` and `share-link` need 0.28.0.
 `presets` and `sign-url` (signed private transforms) need 0.29.0. `save` (keep a
-link that will expire, any file type) needs 0.31.0. Check
+link that will expire, any file type) needs 0.31.0. `qr` (printable QR codes) needs
+0.41.0. Check
 with `pixelvault --version` before showing or running these commands:
 
 ```bash
@@ -574,6 +575,36 @@ pixelvault share-link revoke shr_abc123def456   # idempotent; the link stops ope
 - Give the user the link and tell them to send the password to the recipient
   separately, through a different channel.
 - Revoking, deleting the asset, or making it public turns a link off.
+
+## QR codes for print
+
+Every public hosted file has a QR code: an SVG (sharp at any size, best for print)
+or a PNG. Use it when the user wants to put a hosted file on a menu, flyer, poster,
+slide, business card or packaging. Needs `pixelvault-cli` 0.41.0+:
+
+```bash
+pixelvault qr img_xyz                       # prints the URL the code opens; draws it in a terminal
+pixelvault qr img_xyz -o qr.svg             # SVG for print; -o qr.png for a 1024 px PNG (--size 128-4096)
+pixelvault qr img_pdf --share -o menu.svg   # PDF: opens its viewer page instead of downloading
+pixelvault qr vid_xyz --share --json        # url, expires_at, svg, png_base64
+```
+
+- **What it opens:** by default the file itself, on the project's custom domain when
+  one is ready. `--share` opens the `pixelvault.dev/i/` share page instead: a player
+  for images, video and audio, and a viewer for PDFs. **Always use `--share` for a
+  PDF:** the CDN serves PDFs as downloads, so a code for the file downloads it on the
+  phone. SVG images have no share page (`qr_share_page_unavailable`: drop `--share`).
+- **It never expires on its own** and has no scan limit. It stops working only if the
+  file is deleted or made private, or, for a temporary upload (one with a deletion
+  time, e.g. `expires_in` or `--delete-after`), when that file is deleted: if the
+  output warns about `expires_at`, tell the user before they print.
+- **Private files have no QR code** (`qr_private_media`, 409): their signed URLs expire.
+  Make the file public first, or use a password-protected share link instead.
+- Tell the user to scan a printed proof with an iPhone and an Android phone before a
+  full print run, and to keep the white border around the code.
+- Without the CLI: `GET /v1/images/:id/qr` (images and PDFs), `/v1/videos/:id/qr`,
+  `/v1/audio/:id/qr` with `?target=share`, `?format=json|svg|png`, `?size=`. On the
+  MCP server the tool is `get_qr_code` (API-key `/mcp` endpoint).
 
 ## Embedding in a GitHub PR, issue or README
 
