@@ -28,7 +28,8 @@ shipped in 0.23.0; audio hosting in 0.24.0; audio transcription in 0.25.0; custo
 domains and `--branded` in 0.26.0. `visibility` and `share-link` need 0.28.0.
 `presets` and `sign-url` (signed private transforms) need 0.29.0. `save` (keep a
 link that will expire, any file type) needs 0.31.0. `qr` (printable QR codes) needs
-0.41.0. Check
+0.41.0. `digest` and `enrich-video --digest` (a video as Markdown an agent can read)
+need 0.42.0. Check
 with `pixelvault --version` before showing or running these commands:
 
 ```bash
@@ -110,6 +111,11 @@ pixelvault enrich-video demo.mp4 --no-wait --json
 # Resume after interruption without uploading again or creating a duplicate running job
 pixelvault enrich-video vid_abc123 --timeout 1200 --json
 
+# A bug report, demo or walkthrough you need to understand: transcribe it and print
+# it as Markdown you can read (links, [m:ss] transcript, storyboard frames) (CLI 0.42.0+)
+pixelvault enrich-video bug.mp4 --digest
+pixelvault digest vid_abc123
+
 # URL sources are not accepted directly by enrich-video. Import first, read `id`, then enrich it.
 pixelvault upload "https://media.example.com/demo.mp4" --json
 pixelvault enrich-video vid_from_previous_output --json
@@ -163,6 +169,7 @@ pixelvault upload shot.png --describe --wait --json
 - Human-readable messages go to stderr
 - Use `--json` for metadata (`id`, canonical `url`, optional `branded_url`, `kind`, `mime_type`, `size`, `filename`; inspected audio `container`, `codec`, `duration_seconds`, `sample_rate`, `channels`; and media job status/artifacts).
 - `enrich-video --json` returns the original-video artifact and available transcript (`text`, `vtt`, `segments`) and storyboard (`index`, `sheet`) artifacts. `audio enrich --json` returns the original-audio artifact and available transcript (`text`, `vtt`, `segments`) artifacts—never a storyboard. Both include state, privacy, and signed-link expiry.
+- Exception to URLs-only stdout: `pixelvault digest <vid_id>` and `enrich-video --digest` print Markdown (`--json` wraps it as `markdown` with `duration_seconds`, `language`, `transcript_segments`, `storyboard_sheets`; `enrich-video --digest --json` adds it as `digest`).
 
 ## Error Handling
 
@@ -189,6 +196,7 @@ pixelvault upload shot.png --describe --wait --json
 | `enrichment_limit_reached` | Audio and video share the media-enrichment allowance. Report usage/reset information; do not retry in a loop |
 | `enrichment_failed` / `transcription_failed` | Report the safe server failure, preserve `asset_id` and failed `job_id`; retry only when requested, yielding a distinguishable new attempt ID |
 | Local timeout | The server job is still queued/running. Report IDs and resume with the matching `pixelvault enrich-video <asset_id>` or `pixelvault audio enrich <asset_id>` command |
+| `enrichment_not_ready` (409) from `digest` / `GET /v1/videos/:id/digest` / MCP `get_video_digest` | The video has no completed transcript + storyboard yet. Run `pixelvault enrich-video <vid_id> --digest` (starts or resumes the job, waits, then prints the digest); don't poll the digest endpoint |
 | URL passed to `enrich-video` | Unsupported source. Import with `pixelvault upload <url> --json`, then pass the returned video `id` |
 | Missing transcript on a silent video | Expected: transcript is `skipped` with `reason: no_audio`; return the storyboard if complete |
 | Audio `file_too_large` | The audio original is over the plan's limit (25 MB Free, 100 MB Personal and Studio; URL import uses the same limit), or an enrichment source is over 25,000,000 bytes. Compress or trim it |
@@ -223,6 +231,15 @@ or a storyboard:
    workflow below for what they contain).
 6. Private artifacts inherit video privacy. Their signed URLs expire; rerun
    `pixelvault enrich-video <asset_id> --json` when a fresh result set is needed.
+7. To understand a recording you can't watch (a bug report, a demo, a walkthrough),
+   read its digest instead of the separate artifacts: `pixelvault digest <asset_id>`,
+   or `enrich-video <path-or-id> --digest` to transcribe and print it in one step. It
+   is one Markdown block with the PR-ready video snippet and MP4 link, duration and
+   language, the transcript as `[m:ss]` lines (capped at about 20,000 characters,
+   with links to the full files) and each storyboard sheet as an image you can view.
+   Quote its timestamps when you describe what happens in the video. Over MCP, call
+   `get_video_digest` after `enrich_video` completes; over HTTP,
+   `GET /v1/videos/{id}/digest`.
 
 Enrichment accepts original MP4 video assets only: 1 second through 10 minutes and
 at most 100 MB. It does not accept image/PDF inputs, a CDN URL in place of an asset
