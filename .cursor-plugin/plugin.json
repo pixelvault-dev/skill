@@ -1,0 +1,14 @@
+{
+  "name": "pixelvault",
+  "description": "Host images, video and audio for AI agents: skills to upload, transform, optimize and generate media, plus the PixelVault MCP server with OAuth sign-in (no API key to paste). Returns permanent CDN URLs and ready-to-paste Markdown.",
+  "version": "1.35.0",
+  "author": {
+    "name": "PixelVault",
+    "email": "hello@pixelvault.dev"
+  },
+  "homepage": "https://pixelvault.dev",
+  "repository": "https://github.com/pixelvault-dev/skill",
+  "license": "MIT",
+  "keywords": ["image-hosting", "video-hosting", "audio-hosting", "cdn", "screenshots", "image-transforms", "mcp"],
+  "logo": "assets/logo.svg"
+}
