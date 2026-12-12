@@ -76,6 +76,7 @@ Then, inside your agent:
 
 - **skills.sh (any agent)** — `npx skills add pixelvault-dev/skill` installs the skill folders for Claude Code, Codex, Cursor, and more.
 - **Claude Code plugin** — install from the marketplace, or copy the folders in [`skills/`](./skills) into `.claude/skills/` (project) or `~/.claude/skills/` (user).
+- **Cursor plugin** — this repo is a Cursor plugin ([`.cursor-plugin/plugin.json`](./.cursor-plugin/plugin.json)) bundling these skills and the remote MCP server at `https://mcp.pixelvault.dev/mcp/oauth` ([`mcp.json`](./mcp.json)). Install it from the Cursor Marketplace once listed (submitted for review), or clone this repo into `~/.cursor/plugins/local/pixelvault` and reload Cursor. Cursor opens PixelVault's sign-in (your email and a six-digit code) the first time it connects, so there is no key to configure; the skills that run the CLI still need `/pixelvault-setup`.
 - **OpenClaw** — `openclaw skills install pixelvault-host-image` (from [ClawHub](https://clawhub.ai)). Needs only `curl`. Guide: https://pixelvault.dev/integrations/openclaw
 - **Remote MCP server** — point any MCP-capable agent at `https://mcp.pixelvault.dev/mcp` (bearer auth with your API key). No local install required.
 - **Any other agent** — paste a `SKILL.md` from [`skills/`](./skills) into your custom instructions, or hand the agent the OpenAPI spec below.

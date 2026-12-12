@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "pixelvault": {
+      "url": "https://mcp.pixelvault.dev/mcp/oauth"
+    }
+  }
+}
