@@ -59,7 +59,7 @@ podcast", "make captions for this audio", or any task needing hosted media.
 | `/pixelvault-email-images` | Host the local images in an email template (Resend, react-email) and rewrite them to permanent CDN URLs |
 | `/pixelvault-migrate-website <url>` | Move a website's images to PixelVault: scan a page or site, import only the images the user selects (after they confirm rights), then replace the exact old URLs in the repo from the migration mapping (needs `pixelvault-cli` 0.37.0+) |
 | `/pixelvault-desktop` | Get a local screenshot/clipboard image into a remote/cloud agent as a URL (via the PixelVault desktop app) |
-| `/pixelvault-account` | Check quota/usage before bulk uploads; see how often your files were viewed and where; list, create, rotate, and revoke API keys; create and update publishable browser keys; start a Personal or Studio upgrade or open the billing portal (needs `pixelvault-cli` 0.6.0+, 0.7.0+ for billing, 0.35.0+ for views, 0.36.0+ for publishable keys, 0.38.0+ for upgrade) |
+| `/pixelvault-account` | Check quota/usage before bulk uploads; see how often your files were viewed and where; get your referral link (both sides earn extra storage); list, create, rotate, and revoke API keys; create and update publishable browser keys; start a Personal or Studio upgrade or open the billing portal (needs `pixelvault-cli` 0.6.0+, 0.7.0+ for billing, 0.35.0+ for views, 0.36.0+ for publishable keys, 0.38.0+ for upgrade, 0.43.0+ for referral) |
 
 ## Quick Start
 
