@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pixelvault",
+  "version": "1.36.0",
+  "description": "Skills and a remote MCP server for hosting images, video and audio from an agent: upload a file or URL and get a CDN URL and Markdown, transform and optimize images, generate images, transcribe media, and create private or password-protected links.",
+  "author": {
+    "name": "PixelVault",
+    "email": "hello@pixelvault.dev",
+    "url": "https://pixelvault.dev"
+  },
+  "homepage": "https://pixelvault.dev",
+  "repository": "https://github.com/pixelvault-dev/skill",
+  "license": "MIT",
+  "keywords": ["image-hosting", "video-hosting", "audio-hosting", "cdn", "screenshots", "image-transforms", "mcp"]
+}
