@@ -6,7 +6,7 @@ args:
     description: What image to generate (e.g. "flat vector blog hero, a robot writing at a laptop, soft gradient, no text")
     required: true
   - name: model
-    description: Optional. Built-in path - a PixelVault model id (default flux-1-schnell; sdxl-lightning, sdxl-base, lucid-origin, phoenix-1.0, nano-banana-2-lite, nano-banana-2.1, nano-banana, nano-banana-2, nano-banana-pro, gpt-image-2). OpenRouter path - an OpenRouter image-model slug (default google/gemini-3.1-flash-image)
+    description: Optional. Built-in path - a PixelVault model id (default flux-1-schnell; sdxl-lightning, sdxl-base, lucid-origin, phoenix-1.0, nano-banana-2-lite, nano-banana-2.1, nano-banana, nano-banana-3, nano-banana-2, nano-banana-pro, gpt-image-2). OpenRouter path - an OpenRouter image-model slug (default google/gemini-3.1-flash-image)
     required: false
 ---
 
@@ -126,6 +126,7 @@ account has a verified email.
 | `nano-banana-2-lite` (Nano Banana 2 Lite) | 30 | Studio |
 | `nano-banana-2.1` (Nano Banana 2.1) | 30 | Studio |
 | `nano-banana` (Nano Banana, Gemini 2.5 Flash Image) | 35 | Studio |
+| `nano-banana-3` (Nano Banana 3, Google's newest) | 35 | Studio |
 | `nano-banana-2` (Nano Banana 2) | 60 | Studio |
 | `nano-banana-pro` (Nano Banana Pro) | 115 | Studio |
 | `gpt-image-2` (GPT Image 2) | 190 | Studio |
