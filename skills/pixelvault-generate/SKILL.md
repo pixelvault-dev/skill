@@ -96,11 +96,20 @@ account has a verified email.
    # stderr: Generated with flux-1-schnell: 1 credit used, 9 left this month.
    ```
 
-   Options: `--model <id>`, `--folder <name>`, `--optimized` (print the WebP/AVIF
+   Options: `--model <id>`, `--aspect-ratio <w:h>` (CLI 0.44.0+; see
+   [Shape](#shape-aspect-ratio)), `--folder <name>`, `--optimized` (print the WebP/AVIF
    URL, usually far smaller, best for pages and emails), `--delete-after 1h`
    (auto-delete the image), `--private` (signed link, with `--expires 12h`), `--json`
    (full response, including `preview_url`: the image 640 px wide as WebP/AVIF;
    fetch that, not the original, to check the result before using it).
+
+   A wide hero in one call (Studio, or top-up credits):
+
+   ```bash
+   URL="$(pixelvault generate "flat vector blog hero, a robot writing at a laptop, no text" \
+     --model sdxl-lightning --aspect-ratio 16:9)"
+   # stderr: Generated with sdxl-lightning at 16:9: 1 credit used, 299 left this month.
+   ```
 
 3. **Report** the URL. Need an OG card or a smaller inline hero? Add transform params
    to the same URL, no re-upload: `...img_xyz.jpg?size=social&fmt=auto` (1200×630 card),
@@ -123,10 +132,36 @@ account has a verified email.
 
 On Free and Personal, top-up credits also unlock the Studio-only models.
 
-All outputs are 1024×1024. Most models take ~3-15 s; `gpt-image-2` takes ~90 s,
+Most models take ~3-15 s; `gpt-image-2` takes ~90 s,
 so allow ~2 minutes. **Never retry a timed-out generate** (it is not idempotent);
 if the client disconnects, the credits are refunded within the hour. Google models
 run on zero-data-retention endpoints and `gpt-image-2` on no-training endpoints.
+
+### Shape (aspect ratio)
+
+Images are square (1024×1024) unless you ask for another shape: `--aspect-ratio`
+on the CLI (0.44.0+), `aspect_ratio` on `POST /v1/images/generate` and the MCP
+`generate_image` tool. Values: `1:1` (default), `2:3`, `3:2`, `3:4`, `4:3`, `4:5`,
+`5:4`, `9:16`, `16:9`, `21:9`. Every ratio costs the same credits as a square.
+
+| Model | Shapes |
+|---|---|
+| `flux-1-schnell`, `gpt-image-2` | 1:1 only (another ratio: `400 aspect_ratio_unsupported`) |
+| `sdxl-lightning`, `sdxl-base`, `lucid-origin`, `phoenix-1.0` | Every ratio, fitted inside 1024×1024 on a 64 px grid (16:9 is 1024×576, 21:9 is 1024×448) |
+| `nano-banana*` | Every ratio, exact, at about 1 megapixel |
+
+Pick the shape of the slot the image goes into: 16:9 or 21:9 for a blog hero or
+banner, 9:16 for a story, 4:5 for a feed post. Don't stretch a square into a wide
+box with CSS. For a box between ratios, generate the nearest one and crop the
+URL (`?size=social` for a 1200×630 card).
+
+**Free and Personal** only get `flux-1-schnell`, which is square. Generate the
+square and fit it into the box with blur fill: the padding is a blurred copy of
+the image, so there are no bars and nothing is cropped:
+
+```
+https://img.pixelvault.dev/proj_abc/img_xyz.jpg?w=1200&h=640&fit=pad&background=blur&fmt=auto
+```
 
 Credits reset on the 1st of each month (UTC). A failed generation is refunded,
 deleting an image does not give its credit back, and a generated image also counts
@@ -139,6 +174,8 @@ toward your normal upload and storage limits.
 | `command not found: pixelvault` / unknown command `generate` | `npm install -g pixelvault-cli@latest` (needs 0.10.0+) |
 | `generation_credits_exhausted` (402) | Out of credits until the 1st. **Do not retry.** Tell the user, offer a top-up pack or Studio (only Studio raises the allowance, to 300 a month), or switch to Path B |
 | `model_requires_paid_plan` (402) | Free and Personal can only use `flux-1-schnell`; drop `--model`, buy top-up credits, or upgrade to Studio |
+| `aspect_ratio_unsupported` (400) | The model makes 1:1 only (`flux-1-schnell`, `gpt-image-2`). Pick a model from the error message, or generate 1:1 and use blur fill (see [Shape](#shape-aspect-ratio)). Nothing was charged |
+| `--aspect-ratio must be one of` / unknown option `--aspect-ratio` | Use a listed ratio; on an older CLI, `npm install -g pixelvault-cli@latest` (needs 0.44.0+) |
 | `email_verification_required` (403) | The account must verify its email first (`/pixelvault-setup`) |
 | `generation_forbidden` (403) | A publishable key was used; generation needs a **secret** key |
 | `prompt_rejected` (422) | Prompts that clearly ask for adult content are refused, and the model's own safety filter can refuse too; reword |

@@ -64,7 +64,7 @@ pixelvault sign-url img_private --expires 30m --params '{"size":"card","dpr":2}'
 | `anim` | `false` \| `true` | `anim=false` flattens an animated GIF/WebP to its first frame. |
 | `metadata` | `none` \| `copyright` \| `keep` | What metadata a transformed image keeps. Any transform drops PNG text/XMP chunks; `keep` carries only a trimmed XMP packet. The plain URL (no params) serves the original bytes, C2PA content credentials included, so link that to keep provenance. |
 | `segment` | `foreground` | AI background removal → transparent cut-out. |
-| `background` | `white`, `%23ffaa00` (hex — percent-encode the `#`), `rgba(...)` | Fill behind a removed background. |
+| `background` | `white`, `%23ffaa00` (hex — percent-encode the `#`), `rgba(...)`, `blur` | Fill behind a removed background or the `fit=pad` area. `blur` (with `fit=pad`, `w` and `h`) fills the padding with a blurred copy of the image itself; it is skipped alongside `segment`, `trim`, `rotate`, `flip`, `blur`, `sharpen`, tone or `dpr`. |
 | `gravity` | `auto` \| `face` \| `left` \| `right` \| `top` \| `bottom` | Crop gravity (with `fit=cover`/`crop`). `face` is face-aware. |
 | `zoom` | `0.0`–`1.0` | Face-crop tightness (with `gravity=face`). |
 | `blur` | `0`–`250` | Gaussian blur. |
@@ -94,6 +94,7 @@ pixelvault sign-url img_private --expires 30m --params '{"size":"card","dpr":2}'
 ?anim=false&w=400&fmt=webp                               Static first-frame thumbnail of an animated GIF/WebP
 ?segment=foreground                                      Background removed → transparent PNG cut-out
 ?segment=foreground&background=white                     Subject on a white fill
+?w=1200&h=640&fit=pad&background=blur&fmt=auto           Square image in a wide box, padding blurred (no bars, no crop)
 ?saturation=0                                            Grayscale
 ?tile=img_logo.png                                       Tiled watermark from your own image
 ?watermark=img_logo.png&watermark_pos=bottom-right&watermark_opacity=0.6&watermark_width=140
