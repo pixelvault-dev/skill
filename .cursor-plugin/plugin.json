@@ -1,7 +1,7 @@
 {
   "name": "pixelvault",
   "description": "Host images, video and audio for AI agents: skills to upload, transform, optimize and generate media, plus the PixelVault MCP server with OAuth sign-in (no API key to paste). Returns permanent CDN URLs and ready-to-paste Markdown.",
-  "version": "1.37.0",
+  "version": "1.38.0",
   "author": {
     "name": "PixelVault",
     "email": "hello@pixelvault.dev"
