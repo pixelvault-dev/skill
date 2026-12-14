@@ -1,0 +1,11 @@
+{
+  "name": "pixelvault",
+  "version": "1.37.0",
+  "description": "Skills and a remote MCP server for hosting images, video and audio from an agent: upload a file or URL and get a CDN URL and Markdown, transform and optimize images, generate images, transcribe media, and create private or password-protected links.",
+  "mcpServers": {
+    "pixelvault": {
+      "type": "http",
+      "url": "https://mcp.pixelvault.dev/mcp/oauth"
+    }
+  }
+}
