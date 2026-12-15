@@ -28,7 +28,7 @@ MOV/WebM uploads and `--normalize` require 0.34.0+:
   the video URL plus "no poster: monthly video-optimization allowance used up, resets
   on the 1st"; don't retry. Add the poster later with `pixelvault generate-poster <id>`
   (CLI 0.40.0+; `--json` for the video object), the MCP tool `generate_video_poster`
-  on the API-key `/mcp` endpoint, or `POST /v1/videos/:id/poster`. A video that
+  if your PixelVault connection offers it, or `POST /v1/videos/:id/poster`. A video that
   already has a poster gets it back at no cost; a new one fails with 402
   `optimization_limit_reached` while the allowance is still used up.
 - Upload limits: Free 25 MB, Personal and Studio 100 MB. No plan accepts larger

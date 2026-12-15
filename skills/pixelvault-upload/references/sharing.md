@@ -112,6 +112,6 @@ pixelvault qr vid_xyz --share --json        # url, expires_at, svg, png_base64
 - Tell the user to scan a printed proof with an iPhone and an Android phone before a
   full print run, and to keep the white border around the code.
 - Without the CLI: `GET /v1/images/:id/qr` (images and PDFs), `/v1/videos/:id/qr`,
-  `/v1/audio/:id/qr` with `?target=share`, `?format=json|svg|png`, `?size=`. On the
-  MCP server the tool is `get_qr_code` (API-key `/mcp` endpoint).
+  `/v1/audio/:id/qr` with `?target=share`, `?format=json|svg|png`, `?size=`. Among
+  PixelVault's MCP tools it is `get_qr_code`, when your connection offers it.
 
