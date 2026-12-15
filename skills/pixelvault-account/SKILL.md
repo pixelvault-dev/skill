@@ -53,7 +53,7 @@ Without the CLI, call the endpoint directly:
 curl -s https://api.pixelvault.dev/v1/plans | jq '.data.plans[] | {id, price, limits, allowances}'
 ```
 
-`data.plans` lists Free, Personal and Studio in that order, each with `price` (USD per month), `pricing` (`monthly`, `pass_month`, `pass_year`; the `billing` values checkout accepts), `limits` (null means unlimited; includes `transforms_per_month`), `allowances` (`generation_credits`, `edit_credits`, `image_descriptions`, `video_optimization_seconds`, `media_enrichment_seconds`, each `{amount, period}`) and `features`. `data.topup_packs` lists only credit packs currently on sale (often empty). Over MCP, the API-key endpoint (`/mcp`) has a `list_plans` tool with the same data; the OAuth endpoint (`/mcp/oauth`) doesn't. For the caller's own plan and what is left of it, use `usage`.
+`data.plans` lists Free, Personal and Studio in that order, each with `price` (USD per month), `pricing` (`monthly`, `pass_month`, `pass_year`; the `billing` values checkout accepts), `limits` (null means unlimited; includes `transforms_per_month`), `allowances` (`generation_credits`, `edit_credits`, `image_descriptions`, `video_optimization_seconds`, `media_enrichment_seconds`, each `{amount, period}`) and `features`. `data.topup_packs` lists only credit packs currently on sale (often empty). Among PixelVault's MCP tools, `list_plans` returns the same data when your connection offers it. For the caller's own plan and what is left of it, use `usage`.
 
 ## Check usage (do this before bulk uploads)
 
