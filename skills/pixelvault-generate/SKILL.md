@@ -18,7 +18,8 @@ have to carry around.
 
 **When it triggers:** "make a hero image for this post and host it", "generate an
 OG card", "create a diagram and give me a URL", or any task that needs a *new*
-image at a durable link.
+image at a durable link. For sound effects, loops or
+music, use `/pixelvault-generate-audio`.
 
 ## Pick a path
 
