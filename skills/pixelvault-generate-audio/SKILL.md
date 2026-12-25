@@ -68,12 +68,13 @@ pixelvault audio generate "Calm menu music, soft piano, slow" --model stable-aud
 ### From an image
 
 PixelVault looks at the image and writes the sound for it. The image must be
-hosted, so upload a local screenshot first, for an hour:
+hosted, so upload a local screenshot privately, use its ID, then delete it:
 
 ```bash
-SHOT="$(pixelvault upload screenshot.png --delete-after 1h)"
+SHOT="$(pixelvault upload screenshot.png --private --json | jq -r '.id')"
 pixelvault audio generate --image "$SHOT" -o assets/sfx
 # stderr: Sound written for the image: A heavy wooden chest creaks open in a vast, empty stone chamber.
+pixelvault delete "$SHOT"
 ```
 
 Add a prompt to say which part of the scene to use ("the moment the chest opens").
