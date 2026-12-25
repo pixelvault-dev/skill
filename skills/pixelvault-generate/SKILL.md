@@ -18,7 +18,8 @@ have to carry around.
 
 **When it triggers:** "make a hero image for this post and host it", "generate an
 OG card", "create a diagram and give me a URL", or any task that needs a *new*
-image at a durable link.
+image at a durable link. For sound effects, loops or
+music, use `/pixelvault-generate-audio`.
 
 ## Pick a path
 
@@ -82,7 +83,7 @@ account has a verified email.
      || { echo "pixelvault-cli is older than 0.10.0 - run: npm install -g pixelvault-cli@latest"; exit 1; }
    pixelvault whoami --json >/dev/null 2>&1 \
      || { echo "PixelVault not authenticated - run /pixelvault-setup"; exit 1; }
-   pixelvault usage   # the "AI images" line shows credits left this month
+   pixelvault usage   # the "AI images" ("AI images & audio" from 0.45.0) line shows credits left this month
    ```
 
 2. **Generate.** stdout is only the hosted URL; the credits used and left go to
