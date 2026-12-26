@@ -24,7 +24,7 @@ These endpoints need a **secret** key (`pv_live_...`). Publishable keys get a 40
 | Storage | 200 MB | 5 GB | 25 GB |
 | Uploads / month | 500 | 5,000 | 25,000 |
 | Bandwidth / month | 1 GB (keeps serving 7 days past it, up to 3 GB, then pauses) | 25 GB, delivery pauses at the limit | 100 GB, never pauses (Peak Overage Protection) |
-| Projects / custom domains / webhooks | 1 / 0 / 0 | 1 / 0 / 0 | 3 / 1 / 3 |
+| Projects / custom domains / webhooks | 1 / 0 / 0 | 1 / 0 / 0 | 3 / 3 / 3 |
 | AI generation / edit credits | 10 / 5, default models only | 10 / 5, default models only | 300 / 100, all models |
 | AI descriptions | 20 in total | 20 in total | 1,000 / month |
 | Transforms / month, presets | 1,000, 5 | 2,500, 10 | 5,000, 25 |
@@ -156,7 +156,7 @@ pixelvault keys publishable delete <id>
 
 ## Manage custom domains
 
-Custom domains attach to the **active project**. They are a Studio feature: one per account (Free and Personal have none).
+Custom domains attach to the **active project**. They are a Studio feature: 3 per account (Free and Personal have none). `domains list` shows the account's own limit, which a custom plan can raise.
 
 ```bash
 pixelvault domains list
@@ -242,8 +242,8 @@ Prints a Stripe billing-portal URL (`--json` for `{ "url": ... }`). The user ope
 | `views --days 90` on Free | `views_history_requires_paid_plan` (402): use 7 or 30 days, or explain that Personal and Studio keep 90 days; upgrade only with user approval |
 | View counts can't be read | `views_unavailable` (503): retry in a few minutes |
 | Webhooks on Free or Personal | `webhooks_require_paid_plan` (402): explain that webhooks are a Studio feature (3 endpoints); upgrade only with user approval |
-| Custom domains on Free or Personal | `custom_domains_require_studio_plan` (402): explain that custom domains are a Studio feature (1 per account); upgrade only with user approval |
-| Studio's 1 domain used | `custom_domain_limit_reached` (409): delete the existing domain first |
+| Custom domains on Free or Personal | `custom_domains_require_studio_plan` (402): explain that custom domains are a Studio feature (3 per account); upgrade only with user approval |
+| Studio's 3 domains used | `custom_domain_limit_reached` (409): give the user both ways on, deleting a domain they no longer use or asking for a custom plan at https://pixelvault.dev/contact/. Never delete one without their approval |
 | Hostname already attached | `custom_domain_exists` / `custom_domain_conflict` (409): inspect the existing domain or Cloudflare ownership |
 | Email not verified | `email_verification_required` (403): verify before provisioning |
 | Provisioning unavailable | `custom_domains_unavailable` / `custom_domain_provisioning_failed`: do not invent DNS records; retry later |
