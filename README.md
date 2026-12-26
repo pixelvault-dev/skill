@@ -101,7 +101,7 @@ When you or an agent uploads media:
 ## Requirements
 
 - Node.js 20+
-- A PixelVault account. Free tier: **200 MB storage, 500 uploads/month, 1 GB bandwidth, 5 MB per image, and 25 MB per MP4 video or audio file**. No credit card or trial expiry. Paid plans: **Personal** ($5/month: 5 GB, 5,000 uploads/month, 25 GB bandwidth) and **Studio** ($15/month: 25 GB, 25,000 uploads/month, 100 GB bandwidth, custom domain, webhooks, full AI allowances). Both raise the per-file limits to 10 MB per image and 100 MB per video or audio file; no plan accepts larger video or audio.
+- A PixelVault account. Free tier: **200 MB storage, 500 uploads/month, 1 GB bandwidth, 5 MB per image, and 25 MB per MP4 video or audio file**. No credit card or trial expiry. Paid plans: **Personal** ($5/month: 5 GB, 5,000 uploads/month, 25 GB bandwidth) and **Studio** ($15/month: 25 GB, 25,000 uploads/month, 100 GB bandwidth, 3 custom domains, webhooks, full AI allowances). Both raise the per-file limits to 10 MB per image and 100 MB per video or audio file; no plan accepts larger video or audio.
 - Audio enrichment (transcription) sources are limited to **25,000,000 bytes** on every plan.
 - Audio enrichment accepts up to **10 minutes** and shares the existing media-enrichment allowance with video.
 
