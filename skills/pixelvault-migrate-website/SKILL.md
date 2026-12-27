@@ -33,8 +33,8 @@ Migrations need a **secret** project key (`pv_live_` or `pv_test_`, from
 keyless uploads are refused. If there is no key, send the user to
 `/pixelvault-setup`.
 
-No CLI available? If PixelVault's MCP tools are already connected, the same
-workflow is there: `scan_website`, `get_migration`, `import_migration`,
+No CLI available? If your PixelVault MCP connection offers the migration tools,
+the same workflow is there: `scan_website`, `get_migration`, `import_migration`,
 `list_migrations`, `cancel_migration`, `retry_migration`,
 `get_migration_mapping` and `get_migration_prompt`.
 

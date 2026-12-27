@@ -52,8 +52,9 @@ curl -fsS https://api.pixelvault.dev/v1/projects -H "Authorization: Bearer $PV_K
 ```
 
 Save or change it only when the user asks for a consistent look across images.
-The dashboard has it under Settings → Brand style, and the MCP server has
-`update_project`. Over HTTP:
+The dashboard has it under Settings → Brand style. Among PixelVault's MCP tools it
+is `update_project`, when your connection offers it (OAuth connections don't).
+Over HTTP:
 
 ```bash
 PROJECT_ID="$(curl -fsS https://api.pixelvault.dev/v1/projects -H "Authorization: Bearer $PV_KEY" \

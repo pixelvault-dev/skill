@@ -81,7 +81,7 @@ Then, inside your agent:
 - **GitHub Copilot (VS Code and Copilot CLI)** — this repo is also an [Agent Plugin](https://agent-plugins.org) ([`plugin.json`](./plugin.json) and the same [`mcp.json`](./mcp.json)). In VS Code run **Chat: Install Plugin from Source** and enter `https://github.com/pixelvault-dev/skill`; in Copilot CLI run `copilot plugin install pixelvault-dev/skill`. The MCP server signs in with OAuth the first time it connects; the skills that run the CLI still need `/pixelvault-setup`.
 - **Gemini CLI** — `gemini extensions install https://github.com/pixelvault-dev/skill` adds these skills and the same remote MCP server ([`gemini-extension.json`](./gemini-extension.json)). Gemini CLI opens PixelVault's sign-in the first time it connects.
 - **OpenClaw** — `openclaw skills install pixelvault-host-image` (from [ClawHub](https://clawhub.ai)). Needs only `curl`. Guide: https://pixelvault.dev/integrations/openclaw
-- **Remote MCP server** — point any MCP-capable agent at `https://mcp.pixelvault.dev/mcp` (bearer auth with your API key). No local install required.
+- **Remote MCP server** — point any MCP-capable agent at `https://mcp.pixelvault.dev/mcp` (bearer auth with your API key). No local install required. It lists the everyday hosting, sharing, account and generation tools by default; add toolsets such as `video`, `audio`, `migration` or `admin` with `?toolsets=default,video` ([toolsets](https://pixelvault.dev/docs/mcp/#tools)).
 - **Any other agent** — paste a `SKILL.md` from [`skills/`](./skills) into your custom instructions, or hand the agent the OpenAPI spec below.
 
 ## How It Works

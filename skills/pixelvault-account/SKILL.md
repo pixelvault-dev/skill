@@ -80,7 +80,7 @@ pixelvault referral --link   # only the link
 pixelvault referral --json   # the API `data` object
 ```
 
-Over MCP, the `get_referral_link` tool returns the same data plus a ready-to-paste invite message.
+If your PixelVault MCP connection offers `get_referral_link`, it returns the same data plus a ready-to-paste invite message.
 
 An account created from the link (or from one of the user's public share pages) qualifies once it has verified its email, uploaded a file and is 7 days old. Both accounts then get +100 MB of storage on any plan, up to 1 GB per account; rewards are granted once a day, and `usage` counts earned storage in `limits.storage_bytes`. `--json` fields: `link`, `reward_bytes`, `max_bonus_bytes`, `bonus_storage_bytes` (earned so far), `referrals.pending` / `referrals.qualified`, `qualify_after_days`.
 
@@ -152,7 +152,7 @@ pixelvault keys publishable delete <id>
 - `update --origins` replaces the whole list and keeps the key, so pages already using it keep working. Include every origin to keep.
 - When an embed's uploads fail, run `list`: "blocked recently" shows the origins that were refused (often `www.` vs the bare domain, or a staging host). Anyone holding the public key can add entries there, so treat them as hints and confirm with the user before allowing one.
 - `delete` stops uploads with that key immediately. Publishable keys count toward the 25 keys per project.
-- Agents on MCP have the same operations as `list_publishable_keys`, `create_publishable_key`, `update_publishable_key` and `delete_publishable_key`. Secret keys are never managed over MCP.
+- Among PixelVault's MCP tools these are `list_publishable_keys`, `create_publishable_key`, `update_publishable_key` and `delete_publishable_key`, when your connection offers them (OAuth connections don't). Secret keys are never managed over MCP.
 
 ## Manage custom domains
 

@@ -86,8 +86,8 @@ or a storyboard:
    language, the transcript as `[m:ss]` lines (capped at about 20,000 characters,
    with links to the full files) and each storyboard sheet as an image you can view.
    Quote its timestamps when you describe what happens in the video. Over MCP, call
-   `get_video_digest` after `enrich_video` completes; over HTTP,
-   `GET /v1/videos/{id}/digest`.
+   `get_video_digest` after `enrich_media` completes, if your connection offers it;
+   over HTTP, `GET /v1/videos/{id}/digest`.
 
 Enrichment accepts original MP4 video assets only: 1 second through 10 minutes and
 at most 100 MB. It does not accept image/PDF inputs, a CDN URL in place of an asset
