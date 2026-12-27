@@ -31,7 +31,7 @@ enrichment, and transcribing audio to text/WebVTT/timestamped JSON.
 [PixelVault](https://pixelvault.dev) is agent-first media hosting for developers
 and AI coding agents. These skills let an agent upload screenshots, diagrams,
 mockups, generated images, MP4 videos, and audio; get instant globally cached
-original URLs, plus optional transcript artifacts, without a manual dashboard.
+original URLs, plus optional transcript artifacts, without a manual dashboard. Under the hood they call the [image hosting API](https://pixelvault.dev/image-hosting-api/).
 
 **When it triggers:** "screenshot this and host it", "upload this image and give
 me the URL", "host this MP4", "give me a URL for this audio", "transcribe this
