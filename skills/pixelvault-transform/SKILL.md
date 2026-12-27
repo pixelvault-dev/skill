@@ -48,6 +48,10 @@ pixelvault sign-url img_private --expires 1h -t "w=800&fmt=auto&watermark=img_lo
 pixelvault sign-url img_private --expires 30m --params '{"size":"card","dpr":2}' --json
 ```
 
+**4. Hosted optimization with measured byte savings** (API & MCP):
+
+When you need a single-call upload + compression or want exact byte savings back, call `POST /v1/images/optimize` (JSON `id`/`url`/`data` or raw `Content-Type: image/*`, returning JSON telemetry or raw bytes with `Accept: image/*`) or the MCP `optimize_image` tool. For an ad-hoc transform URL built via MCP, pass `measure: true` to `transform_image` to check savings.
+
 > **Never append query params to an already-signed URL.** The HMAC signature covers both expiry and transform parameters; modifying the query string invalidates the link (`403`). Always mint a new signed URL via `pixelvault sign-url` or `POST /v1/images/:id/sign-url`.
 
 ## Parameters

@@ -83,9 +83,22 @@ pixelvault optimize hero.png --host
 - **Screenshots and graphics (PNG):** `--format webp` gives the biggest saving; `--format keep` keeps lossless PNG.
 - **Already in a repo:** prefer `--in-place` so the diff replaces the original instead of adding a second file, but confirm the files are committed first.
 
-## Images already hosted on PixelVault
+## Hosted optimization (API & MCP)
 
-Don't download and re-compress them. Ask for a compressed variant through the CDN instead (see `/pixelvault-transform`), for example `?fmt=webp&q=75&w=1600`, or upload with `pixelvault upload photo.png --optimized` to get the smaller WebP/AVIF URL.
+For AI agents without local `sharp` (ChatGPT, Claude, Cursor) or already-hosted images, optimize server-side instead of downloading and re-compressing locally:
+
+- **MCP (`optimize_image`):** Accepts an attachment, public `source_url`, base64 `data`, or hosted `img_*` `id`. Compresses to WebP/AVIF/JPG/PNG, supports `width`, `height`, `fit`, `gravity`, `quality` (`auto|60|75|85`), and `segment: "foreground"` (background removal), strips metadata by default, falls back to the original if not smaller, and returns the CDN URL with measured byte savings.
+- **Transform probe (`transform_image` with `measure: true`):** Builds an on-the-fly CDN transform URL for an existing hosted image and probes exact byte savings.
+- **REST API (`POST /v1/images/optimize`):** Accepts JSON (`id`, `url`, or `data`) or raw `Content-Type: image/*` bytes with query params and optional `X-PixelVault-*` metadata headers. Stores permanently by default (optional `expires_in` `60..2592000`), passes SVG and PDF through with `already_optimal: true`, and returns JSON (`{ data: { id, original_url, optimized_url, original_bytes, optimized_bytes, savings_bytes, savings_percent, content_type, already_optimal } }`) or raw optimized bytes when `Accept: image/*` is sent (`X-PixelVault-*` headers carry telemetry).
+
+```bash
+curl -s -X POST https://api.pixelvault.dev/v1/images/optimize \
+  -H "Authorization: Bearer $PIXELVAULT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"img_abc123","format":"webp","quality":75,"width":1600}'
+```
+
+Or append transform query params directly to any hosted CDN URL (see `/pixelvault-transform`), e.g. `?fmt=webp&q=75&w=1600`, or upload with `pixelvault upload photo.png --optimized`.
 
 ## Error handling
 
